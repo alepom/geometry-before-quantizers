@@ -1,0 +1,17 @@
+{
+ "dataset": "nfcorpus",
+ "model": "qwen3-embedding-0.6b",
+ "n": 3633,
+ "d": 1024,
+ "n_queries": 323,
+ "run_id": "float32",
+ "method": "float32",
+ "bits": 32,
+ "bytes_per_vec": 4096,
+ "recall@10": 1.0,
+ "ndcg@10": {
+  "mean": 0.3556351427940129,
+  "ci_lo": 0.3195036271894609,
+  "ci_hi": 0.39136083239618175
+ }
+}

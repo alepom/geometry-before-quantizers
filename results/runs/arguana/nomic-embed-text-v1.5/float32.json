@@ -1,0 +1,17 @@
+{
+ "dataset": "arguana",
+ "model": "nomic-embed-text-v1.5",
+ "n": 8674,
+ "d": 768,
+ "n_queries": 1000,
+ "run_id": "float32",
+ "method": "float32",
+ "bits": 32,
+ "bytes_per_vec": 3072,
+ "recall@10": 1.0,
+ "ndcg@10": {
+  "mean": 0.4856068539324876,
+  "ci_lo": 0.46200872222551237,
+  "ci_hi": 0.5070798996012084
+ }
+}

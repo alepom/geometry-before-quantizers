@@ -1,0 +1,15 @@
+{
+ "name": "trec-covid",
+ "key": "trec-covid",
+ "source": "beir",
+ "max_queries": 1000,
+ "exclude_self": true,
+ "domain": "bio-medical (giudizi densi, solo 50 query)",
+ "n_docs": 171332,
+ "n_queries": 50,
+ "n_qrels": 66336,
+ "n_qrels_positive": 24673,
+ "corpus_ids_sha1": "6c14047d2621a4477d3700e10db6abf440415c34",
+ "queries_ids_sha1": "e9392ff20ec5bcb93b7a0c6e69bebb7d90c04c97",
+ "url": "https://public.ukp.informatik.tu-darmstadt.de/thakur/BEIR/datasets/trec-covid.zip"
+}

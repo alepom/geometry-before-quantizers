@@ -1,0 +1,17 @@
+{
+ "dataset": "scifact",
+ "model": "qwen3-embedding-0.6b",
+ "n": 5183,
+ "d": 1024,
+ "n_queries": 300,
+ "run_id": "float32",
+ "method": "float32",
+ "bits": 32,
+ "bytes_per_vec": 4096,
+ "recall@10": 1.0,
+ "ndcg@10": {
+  "mean": 0.698957457220134,
+  "ci_lo": 0.6535611386990293,
+  "ci_hi": 0.7406151019784543
+ }
+}

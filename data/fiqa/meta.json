@@ -1,0 +1,15 @@
+{
+ "name": "fiqa",
+ "key": "fiqa",
+ "source": "beir",
+ "max_queries": 1000,
+ "exclude_self": true,
+ "domain": "finance QA",
+ "n_docs": 57638,
+ "n_queries": 648,
+ "n_qrels": 1706,
+ "n_qrels_positive": 1706,
+ "corpus_ids_sha1": "d0ed723135a396590206320380d915164afe4b00",
+ "queries_ids_sha1": "f7fb64b973bd720c742644cb250f9b11374a0ede",
+ "url": "https://public.ukp.informatik.tu-darmstadt.de/thakur/BEIR/datasets/fiqa.zip"
+}

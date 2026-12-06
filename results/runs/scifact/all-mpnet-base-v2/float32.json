@@ -1,0 +1,17 @@
+{
+ "dataset": "scifact",
+ "model": "all-mpnet-base-v2",
+ "n": 5183,
+ "d": 768,
+ "n_queries": 300,
+ "run_id": "float32",
+ "method": "float32",
+ "bits": 32,
+ "bytes_per_vec": 3072,
+ "recall@10": 1.0,
+ "ndcg@10": {
+  "mean": 0.6556969164934108,
+  "ci_lo": 0.6079480704155177,
+  "ci_hi": 0.7013316075526881
+ }
+}

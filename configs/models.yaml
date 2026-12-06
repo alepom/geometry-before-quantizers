@@ -1,0 +1,176 @@
+# Registry dei modelli di embedding.
+# provider: st (sentence-transformers in locale) | openai | gemini | voyage | cohere
+# query_prefix/doc_prefix: stringhe anteposte al testo; in alternativa query_prompt_name/doc_prompt_name
+#   usa i prompt definiti nella config sentence-transformers del modello.
+# compression_training: come il modello è stato addestrato rispetto alla compressione
+#   (none | mrl | mrl+binary | mrl+int | qat-native) — è un fattore dell'analisi A5.
+# price_per_mtok: USD per milione di token, solo per la stima dei costi (DA VERIFICARE prima dei run).
+# Tutte le versioni vanno verificate al momento del run: il meta.json salva nome e revisione usati.
+
+# ---------------------------------------------------------------- open, in locale
+all-minilm-l6-v2:
+  provider: st
+  name: sentence-transformers/all-MiniLM-L6-v2
+  dim: 384
+  max_len: 256
+  batch: 256
+  compression_training: none
+all-mpnet-base-v2:
+  provider: st
+  name: sentence-transformers/all-mpnet-base-v2
+  dim: 768
+  max_len: 384
+  batch: 128
+  compression_training: none
+e5-base-v2:
+  provider: st
+  name: intfloat/e5-base-v2
+  dim: 768
+  max_len: 512
+  batch: 64
+  query_prefix: "query: "
+  doc_prefix: "passage: "
+  compression_training: none
+multilingual-e5-base:
+  provider: st
+  name: intfloat/multilingual-e5-base
+  dim: 768
+  max_len: 512
+  batch: 64
+  query_prefix: "query: "
+  doc_prefix: "passage: "
+  compression_training: none
+multilingual-e5-large-instruct:
+  provider: st
+  name: intfloat/multilingual-e5-large-instruct
+  dim: 1024
+  max_len: 512
+  batch: 32
+  query_prefix: "Instruct: Given a web search query, retrieve relevant passages that answer the query\nQuery: "
+  doc_prefix: ""
+  compression_training: none
+bge-base-en-v1.5:
+  provider: st
+  name: BAAI/bge-base-en-v1.5
+  dim: 768
+  max_len: 512
+  batch: 64
+  query_prefix: "Represent this sentence for searching relevant passages: "
+  compression_training: none
+bge-m3:
+  provider: st
+  name: BAAI/bge-m3
+  dim: 1024
+  max_len: 512
+  batch: 32
+  compression_training: none
+gte-modernbert-base:
+  provider: st
+  name: Alibaba-NLP/gte-modernbert-base
+  dim: 768
+  max_len: 512
+  batch: 64
+  dtype: bf16
+  compression_training: none
+nomic-embed-text-v1.5:
+  provider: st
+  name: nomic-ai/nomic-embed-text-v1.5
+  dim: 768
+  max_len: 512
+  batch: 64
+  trust_remote_code: true
+  query_prefix: "search_query: "
+  doc_prefix: "search_document: "
+  compression_training: mrl+binary
+mxbai-embed-large-v1:
+  provider: st
+  name: mixedbread-ai/mxbai-embed-large-v1
+  dim: 1024
+  max_len: 512
+  batch: 32
+  query_prefix: "Represent this sentence for searching relevant passages: "
+  compression_training: mrl+binary
+snowflake-arctic-embed-m-v2.0:
+  provider: st
+  name: Snowflake/snowflake-arctic-embed-m-v2.0
+  dim: 768
+  max_len: 512
+  batch: 64
+  trust_remote_code: true
+  config_kwargs: {use_memory_efficient_attention: false, unpad_inputs: false}   # senza xformers
+  query_prefix: "query: "
+  compression_training: mrl+int
+embeddinggemma-300m:
+  provider: st
+  name: google/embeddinggemma-300m
+  dim: 768
+  max_len: 512
+  batch: 64
+  dtype: bf16
+  gated: true                       # richiede di accettare la licenza su Hugging Face e un token
+  query_prompt_name: query
+  doc_prompt_name: document
+  compression_training: mrl
+qwen3-embedding-0.6b:
+  provider: st
+  name: Qwen/Qwen3-Embedding-0.6B
+  dim: 1024
+  max_len: 512
+  batch: 16
+  dtype: bf16
+  query_prompt_name: query
+  compression_training: mrl
+granite-embedding-278m-multilingual:
+  provider: st
+  name: ibm-granite/granite-embedding-278m-multilingual
+  dim: 768
+  max_len: 512
+  batch: 64
+  compression_training: none
+
+# ---------------------------------------------------------------- API (a pagamento: richiedono --yes)
+openai-3-small:
+  provider: openai
+  name: text-embedding-3-small
+  dim: 1536
+  max_chars: 8000
+  price_per_mtok: 0.02
+  compression_training: mrl
+openai-3-large:
+  provider: openai
+  name: text-embedding-3-large
+  dim: 3072
+  max_chars: 8000
+  price_per_mtok: 0.13
+  compression_training: mrl
+openai-3-large-1536:                # stessa configurazione del paper TurboQuant e del Lab 2
+  provider: openai
+  name: text-embedding-3-large
+  dim: 1536
+  max_chars: 8000
+  price_per_mtok: 0.13
+  derive_from: openai-3-large       # primi 1536 valori del 3072, rinormalizzati: per i modelli MRL
+                                    # equivale a dimensions=1536 e non costa nulla. Su ESCI restano
+                                    # quelli pagati nel Lab 2 (servono anche a verificare l'equivalenza).
+  compression_training: mrl
+gemini-embedding-001:
+  provider: gemini
+  name: gemini-embedding-001
+  dim: 3072
+  max_chars: 8000
+  price_per_mtok: 0.15
+  compression_training: mrl
+voyage-4:
+  provider: voyage
+  name: voyage-4
+  dim: 1024
+  max_chars: 8000
+  price_per_mtok: 0.06              # i primi 200M token per account sono gratuiti (pricing, dic. 2026)
+  compression_training: qat-native   # output int8/binario nativi (da aggiungere come metodo "native")
+cohere-embed-v4:
+  provider: cohere
+  name: embed-v4.0
+  dim: 1536
+  max_chars: 8000
+  price_per_mtok: 0.12
+  compression_training: qat-native

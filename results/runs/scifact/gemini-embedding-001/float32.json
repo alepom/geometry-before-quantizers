@@ -1,0 +1,17 @@
+{
+ "dataset": "scifact",
+ "model": "gemini-embedding-001",
+ "n": 5183,
+ "d": 3072,
+ "n_queries": 300,
+ "run_id": "float32",
+ "method": "float32",
+ "bits": 32,
+ "bytes_per_vec": 12288,
+ "recall@10": 1.0,
+ "ndcg@10": {
+  "mean": 0.906871404493667,
+  "ci_lo": 0.880141911960738,
+  "ci_hi": 0.930793530023149
+ }
+}

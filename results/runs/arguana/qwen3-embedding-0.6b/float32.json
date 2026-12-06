@@ -1,0 +1,17 @@
+{
+ "dataset": "arguana",
+ "model": "qwen3-embedding-0.6b",
+ "n": 8674,
+ "d": 1024,
+ "n_queries": 1000,
+ "run_id": "float32",
+ "method": "float32",
+ "bits": 32,
+ "bytes_per_vec": 4096,
+ "recall@10": 1.0,
+ "ndcg@10": {
+  "mean": 0.6716170034313044,
+  "ci_lo": 0.6505366884020986,
+  "ci_hi": 0.6905330285175992
+ }
+}

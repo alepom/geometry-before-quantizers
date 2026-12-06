@@ -1,0 +1,17 @@
+{
+ "dataset": "nfcorpus",
+ "model": "mxbai-embed-large-v1",
+ "n": 3633,
+ "d": 1024,
+ "n_queries": 323,
+ "run_id": "float32",
+ "method": "float32",
+ "bits": 32,
+ "bytes_per_vec": 4096,
+ "recall@10": 1.0,
+ "ndcg@10": {
+  "mean": 0.38710016382939233,
+  "ci_lo": 0.34957279574565564,
+  "ci_hi": 0.42318490560066946
+ }
+}

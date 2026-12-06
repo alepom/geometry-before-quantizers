@@ -1,0 +1,17 @@
+{
+ "dataset": "arguana",
+ "model": "multilingual-e5-large-instruct",
+ "n": 8674,
+ "d": 1024,
+ "n_queries": 1000,
+ "run_id": "float32",
+ "method": "float32",
+ "bits": 32,
+ "bytes_per_vec": 4096,
+ "recall@10": 1.0,
+ "ndcg@10": {
+  "mean": 0.6039540083029924,
+  "ci_lo": 0.5824374989289304,
+  "ci_hi": 0.6252332015855955
+ }
+}

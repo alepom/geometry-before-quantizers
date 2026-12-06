@@ -1,0 +1,17 @@
+{
+ "dataset": "scifact",
+ "model": "gte-modernbert-base",
+ "n": 5183,
+ "d": 768,
+ "n_queries": 300,
+ "run_id": "float32",
+ "method": "float32",
+ "bits": 32,
+ "bytes_per_vec": 3072,
+ "recall@10": 1.0,
+ "ndcg@10": {
+  "mean": 0.7604010410357004,
+  "ci_lo": 0.7200611658480038,
+  "ci_hi": 0.7987383656227055
+ }
+}

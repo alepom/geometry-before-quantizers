@@ -1,0 +1,15 @@
+{
+ "name": "nfcorpus",
+ "key": "nfcorpus",
+ "source": "beir",
+ "max_queries": 1000,
+ "exclude_self": true,
+ "domain": "medical",
+ "n_docs": 3633,
+ "n_queries": 323,
+ "n_qrels": 12334,
+ "n_qrels_positive": 12334,
+ "corpus_ids_sha1": "fe1e18b8ab7ae76b68a8f533c8f1f939cc89e921",
+ "queries_ids_sha1": "49b3a1e07ccd708b800f35e9b8bd34407371ea4a",
+ "url": "https://public.ukp.informatik.tu-darmstadt.de/thakur/BEIR/datasets/nfcorpus.zip"
+}

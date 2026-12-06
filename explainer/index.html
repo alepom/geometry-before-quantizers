@@ -1,0 +1,856 @@
+<title>La mappa dei significati</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: un atlante a scorrimento. Ogni concetto è una tavola: testo stretto a sinistra, figura larga a destra. */
+:root {
+  --paper: #f3f5f9; --panel: #ffffff; --ink: #0f1a2c; --ink-2: #4a5670; --ink-3: #7b869c;
+  --rule: #dce2eb; --grid: #e8ecf2; --dot: #b8c1d1;
+  --accent: #2f55f4; --warm: #f2643a; --teal: #0e9f9a;
+  --neg: #e5484d; --mid: #eef1f5; --pos: #2f55f4;
+  --c1: #257de0; --c2: #f47230; --c3: #00b894; --c4: #f2a600; --c5: #ee7fac; --c6: #008a17;
+  --f-display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0a0f1c; --panel: #111829; --ink: #e9eef7; --ink-2: #a3aec4; --ink-3: #6f7a90;
+    --rule: #222b3f; --grid: #1a2234; --dot: #3b4660;
+    --accent: #6e8bff; --warm: #ff7f57; --teal: #2cc2bc;
+    --neg: #ff6b6f; --mid: #252e42; --pos: #6e8bff;
+    --c1: #338ced; --c2: #e76624; --c3: #00a888; --c4: #d28e05; --c5: #e24d8b; --c6: #0aac23;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0a0f1c; --panel: #111829; --ink: #e9eef7; --ink-2: #a3aec4; --ink-3: #6f7a90;
+  --rule: #222b3f; --grid: #1a2234; --dot: #3b4660;
+  --accent: #6e8bff; --warm: #ff7f57; --teal: #2cc2bc;
+  --neg: #ff6b6f; --mid: #252e42; --pos: #6e8bff;
+  --c1: #338ced; --c2: #e76624; --c3: #00a888; --c4: #d28e05; --c5: #e24d8b; --c6: #0aac23;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--paper); color: var(--ink); font-family: var(--f-body); font-size: 16.5px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 1140px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; letter-spacing: -0.02em; }
+h1 { font-size: clamp(2.6rem, 7vw, 5.2rem); font-weight: 800; line-height: 0.98; }
+h2 { font-size: clamp(1.7rem, 3.6vw, 2.5rem); font-weight: 700; line-height: 1.08; }
+p { margin: 0; max-width: 62ch; }
+.eyebrow { font-family: var(--f-mono); font-size: 0.74rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+.muted { color: var(--ink-2); }
+.small { font-size: 0.86rem; color: var(--ink-2); }
+.num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+a { color: var(--accent); }
+button { font: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+/* testata */
+.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-block: 20px 0; flex-wrap: wrap; }
+.top .brand { font-family: var(--f-mono); font-size: 0.78rem; color: var(--ink-2); letter-spacing: 0.04em; }
+.top .status { font-family: var(--f-mono); font-size: 0.72rem; color: var(--ink-2); border: 1px solid var(--rule); border-radius: 999px; padding: 4px 10px; }
+
+/* hero */
+.hero { display: grid; gap: 22px; padding-block: 56px 28px; }
+.hero .lede { font-size: 1.16rem; color: var(--ink-2); max-width: 60ch; }
+.hero .lede strong { color: var(--ink); font-weight: 600; }
+
+/* figure */
+.panel { background: var(--panel); border: 1px solid var(--rule); border-radius: var(--radius); position: relative; }
+figure { margin: 0; }
+figcaption { font-size: 0.84rem; color: var(--ink-2); padding: 12px 16px 14px; border-top: 1px solid var(--rule); }
+.canvas-box { position: relative; width: 100%; }
+canvas { display: block; width: 100%; }
+.tip {
+  position: absolute; pointer-events: none; background: var(--ink); color: var(--paper); font-size: 0.8rem; line-height: 1.35;
+  padding: 7px 10px; border-radius: 8px; max-width: 280px; z-index: 5; box-shadow: 0 6px 20px rgb(0 0 0 / 0.18);
+}
+.tip b { font-weight: 600; }
+.hint { position: absolute; top: 12px; left: 14px; font-size: 0.76rem; color: var(--ink-2); font-family: var(--f-mono); pointer-events: none; }
+
+/* tavole */
+.plate { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 56px); padding-block: 64px; border-top: 1px solid var(--rule); align-items: start; }
+.plate .text { display: grid; gap: 16px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 24px); }
+.plate .fig { display: grid; gap: 14px; min-width: 0; }
+@media (max-width: 860px) {
+  .plate { grid-template-columns: minmax(0, 1fr); padding-block: 48px; }
+  .plate .text { position: static; }
+}
+
+/* controlli */
+.seg { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.seg button {
+  border: 1px solid var(--rule); background: var(--panel); color: var(--ink); border-radius: 999px; padding: 6px 13px; cursor: pointer;
+  font-size: 0.86rem; transition: background .15s, color .15s, border-color .15s;
+}
+.seg button:hover { border-color: var(--accent); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.btn {
+  border: 0; background: var(--accent); color: #fff; border-radius: 999px; padding: 9px 16px; cursor: pointer; font-weight: 600; font-size: 0.9rem;
+  justify-self: start;
+}
+.btn:hover { filter: brightness(1.08); }
+
+/* pipeline testo → numeri */
+.pipe { display: grid; grid-template-columns: auto auto auto auto minmax(0, 1fr); align-items: center; gap: 10px; padding: 18px 16px 6px; }
+.chip { font-family: var(--f-mono); font-size: 0.82rem; background: var(--mid); border-radius: 8px; padding: 8px 10px; }
+.chip.q { color: var(--warm); background: color-mix(in srgb, var(--warm) 12%, transparent); }
+.model { font-family: var(--f-display); font-weight: 700; font-size: 0.95rem; border: 1.5px solid var(--ink); border-radius: 10px; padding: 8px 12px; }
+.arrow { color: var(--ink-3); font-family: var(--f-mono); }
+.nums { font-family: var(--f-mono); font-size: 0.78rem; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 560px) { .pipe { grid-template-columns: minmax(0, 1fr); justify-items: start; } .arrow { transform: rotate(90deg); } .nums { white-space: normal; } }
+.strip-box { padding: 6px 16px 16px; }
+
+/* bussola */
+.compass-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 4px; align-items: center; }
+@media (max-width: 700px) { .compass-grid { grid-template-columns: minmax(0, 1fr); } }
+.compass-grid svg { width: 100%; height: auto; display: block; }
+.items { list-style: none; margin: 0; padding: 8px 16px 12px 4px; display: grid; gap: 7px; }
+.items li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 8px; align-items: center; font-size: 0.82rem; }
+.items .badge { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-family: var(--f-mono); font-size: 0.68rem; color: #fff; }
+.items .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); }
+.items .v { font-family: var(--f-mono); font-size: 0.76rem; color: var(--ink-2); }
+.items li.far .t { color: var(--ink-3); }
+.svg-text { font-family: var(--f-mono); font-size: 11px; fill: var(--ink-2); }
+.svg-label { font-family: var(--f-body); font-size: 12px; fill: var(--ink); font-weight: 500; }
+.g-item { transition: transform .7s cubic-bezier(.2,.8,.2,1); }
+@media (prefers-reduced-motion: reduce) { .g-item { transition: none; } }
+
+/* folla */
+.crowd-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px 0; flex-wrap: wrap; }
+.readout { font-family: var(--f-mono); font-size: 0.82rem; color: var(--ink-2); }
+.readout b { font-size: 1.5rem; color: var(--ink); font-weight: 500; margin-left: 6px; }
+.bars { display: grid; gap: 5px; padding: 14px 16px 16px; }
+.bars .row { display: grid; grid-template-columns: 128px minmax(0, 1fr) 44px; gap: 10px; align-items: center; font-size: 0.8rem; }
+.bars .name { color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bars .track { height: 10px; background: var(--grid); border-radius: 3px; position: relative; }
+.bars .fill { position: absolute; inset: 0 auto 0 0; background: var(--accent); border-radius: 0 4px 4px 0; }
+.bars .row.hl .name { color: var(--ink); font-weight: 600; }
+.bars .row.hl .fill { background: var(--warm); }
+.bars .v { font-family: var(--f-mono); font-size: 0.76rem; color: var(--ink-2); text-align: right; }
+
+/* bit */
+.bits-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px 4px; flex-wrap: wrap; }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--rule); border-top: 1px solid var(--rule); }
+.tile { background: var(--panel); padding: 14px 16px; display: grid; gap: 4px; align-content: start; }
+.tile .k { font-size: 0.74rem; color: var(--ink-2); font-family: var(--f-mono); letter-spacing: 0.04em; text-transform: uppercase; }
+.tile .big { font-family: var(--f-display); font-size: 1.9rem; font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.tile .sub { font-size: 0.78rem; color: var(--ink-2); }
+.tiles .tile:last-child { border-radius: 0 0 var(--radius) 0; }
+.tiles .tile:first-child { border-radius: 0 0 0 var(--radius); }
+@media (max-width: 560px) { .tiles { grid-template-columns: minmax(0, 1fr); } .tiles .tile { border-radius: 0 !important; } }
+
+/* griglia */
+.grid-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--rule); border-top: 1px solid var(--rule); }
+.grid-stats .tile .big { font-size: 1.5rem; }
+@media (max-width: 560px) { .grid-stats { grid-template-columns: minmax(0, 1fr); } }
+
+/* risultato */
+.split { display: grid; gap: 10px; }
+.split .bar { display: flex; height: 18px; border-radius: 5px; overflow: hidden; gap: 2px; background: var(--panel); }
+.split .bar span { display: block; height: 100%; }
+.split .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.84rem; color: var(--ink-2); }
+.split .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.hero-num { font-family: var(--f-display); font-weight: 800; font-size: clamp(3rem, 8vw, 5.4rem); line-height: 0.9; letter-spacing: -0.04em; color: var(--accent); }
+.svg-box svg { width: 100%; height: auto; display: block; }
+.legend-row { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.8rem; color: var(--ink-2); padding: 12px 16px 0; }
+.legend-row i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: 3px; }
+.legend-row .ring { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink-2); background: transparent; vertical-align: -1px; }
+
+/* chiusura */
+.takeaways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.takeaways div { background: var(--panel); border: 1px solid var(--rule); border-radius: var(--radius); padding: 20px; display: grid; gap: 8px; align-content: start; }
+.takeaways h3 { font-size: 1.2rem; }
+.takeaways .ix { font-family: var(--f-mono); color: var(--accent); font-size: 0.8rem; }
+@media (max-width: 760px) { .takeaways { grid-template-columns: minmax(0, 1fr); } }
+footer { border-top: 1px solid var(--rule); padding-block: 26px 48px; margin-top: 64px; display: grid; gap: 8px; }
+.loading { padding: 40px 16px; text-align: center; color: var(--ink-3); font-family: var(--f-mono); font-size: 0.8rem; }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <span class="brand">Geometry before quantizers · studio sugli embedding</span>
+    <span class="status" id="status">risultati provvisori</span>
+  </header>
+
+  <section class="hero">
+    <span class="eyebrow">Come una macchina capisce il significato</span>
+    <h1>La mappa dei significati</h1>
+    <p class="lede">Quando un motore di ricerca capisce cosa cerchi anche se usi parole diverse, dietro c'è una mappa. <strong>Ogni testo diventa un punto, e testi con significato simile finiscono vicini.</strong> Questa pagina spiega come funziona e cosa succede quando la mappa va compressa per stare in memoria.</p>
+    <figure class="panel">
+      <div class="canvas-box" id="map-box">
+        <canvas id="map" aria-label="Mappa di 430 prodotti reali: i prodotti simili formano gruppi" role="img"></canvas>
+        <span class="hint" id="map-hint">passa sopra i punti per leggere i prodotti</span>
+        <div class="tip" id="map-tip" hidden></div>
+      </div>
+      <figcaption>Prodotti reali del catalogo Amazon ESCI, posizionati dagli embedding di OpenAI (text-embedding-3-large, 1.536 numeri per prodotto) e proiettati su due dimensioni con t-SNE. Ogni gruppo colorato contiene i prodotti più vicini a una ricerca (la stella). I punti grigi sono prodotti presi a caso dal resto del catalogo.</figcaption>
+    </figure>
+  </section>
+
+  <section class="plate" id="numeri">
+    <div class="text">
+      <span class="eyebrow">Embedding</span>
+      <h2>Un testo diventa una lista di numeri</h2>
+      <p>Un modello di embedding legge un testo e restituisce un elenco di numeri, sempre della stessa lunghezza. Il modello di OpenAI usato qui ne produce 1.536. Ogni numero è una coordinata, e insieme dicono dove cade il testo sulla mappa.</p>
+      <p class="muted">Nessun numero ha un significato da solo. Conta la posizione complessiva, cioè dove il testo si trova rispetto a tutti gli altri.</p>
+    </div>
+    <div class="fig">
+      <figure class="panel">
+        <div class="pipe">
+          <span class="chip q" id="vec-q">green and yellow kids headphones</span>
+          <span class="arrow">→</span>
+          <span class="model">modello</span>
+          <span class="arrow">→</span>
+          <span class="nums" id="vec-nums">…</span>
+        </div>
+        <div class="strip-box"><canvas id="strip" role="img" aria-label="I 1.536 numeri del vettore, come strisce colorate"></canvas></div>
+        <figcaption>I 1.536 numeri reali di questa ricerca, uno per striscia: blu sopra lo zero, rosso sotto. In memoria occupano <span class="num">1.536 × 4 byte = 6.144 byte</span>.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="plate" id="simile">
+    <div class="text">
+      <span class="eyebrow">Similarità</span>
+      <h2>Vicino vuol dire simile</h2>
+      <p>Per confrontare due testi si guarda l'angolo tra le loro frecce. Angolo piccolo, significato simile. Il numero che lo misura è la similarità del coseno: vale 1 se le frecce coincidono e 0 se sono perpendicolari.</p>
+      <p class="muted">La freccia arancione è la ricerca. I punti blu sono i cinque prodotti più vicini su 200.000; i grigi vengono da altri reparti del catalogo e stanno quasi ad angolo retto.</p>
+      <div class="seg" id="compass-seg" role="group" aria-label="Scegli una ricerca"></div>
+    </div>
+    <div class="fig">
+      <figure class="panel">
+        <div class="compass-grid">
+          <svg id="compass" viewBox="0 0 400 330" role="img" aria-label="Bussola delle similarità"></svg>
+          <ol class="items" id="compass-list"></ol>
+        </div>
+        <figcaption>Similarità calcolate con gli embedding OpenAI sul catalogo ESCI. I numeri sull'arco sono valori di similarità: l'angolo di ogni punto è l'arcocoseno della sua. La distanza dal centro serve solo a non sovrapporre i punti.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="plate" id="folla">
+    <div class="text">
+      <span class="eyebrow">Geometria</span>
+      <h2>Il problema della folla</h2>
+      <p>Molti modelli mettono tutti i testi nella stessa zona della mappa, come una folla che guarda nella stessa direzione. Le frecce sono quasi parallele, e anche due testi senza nulla in comune hanno una similarità alta.</p>
+      <p>Il rimedio è spostare l'origine al centro della folla. Si chiama <strong>centratura</strong>: le differenze tornano visibili e la mappa non cambia, perché i vicini restano vicini.</p>
+      <button class="btn" id="crowd-btn" aria-pressed="false">Centra l'origine</button>
+    </div>
+    <div class="fig">
+      <figure class="panel">
+        <div class="crowd-head">
+          <span class="readout">similarità media tra due punti a caso <b id="crowd-cos">0,80</b></span>
+        </div>
+        <div class="canvas-box"><canvas id="crowd" role="img" aria-label="Punti e frecce dall'origine"></canvas></div>
+        <figcaption>Esempio in due dimensioni. Le frecce partono dall'origine; quando l'origine si sposta al centro dei punti, puntano in tutte le direzioni.</figcaption>
+      </figure>
+      <figure class="panel">
+        <div class="legend-row" style="padding-bottom:0">Similarità media tra due abstract scientifici presi a caso (SciFact), per modello</div>
+        <div class="bars" id="aniso"><div class="loading">caricamento…</div></div>
+        <figcaption>Dopo la centratura la similarità media scende a circa 0 per tutti i modelli. Più è alta la barra, più il modello si comporta come una folla.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="plate" id="bit">
+    <div class="text">
+      <span class="eyebrow">Compressione</span>
+      <h2>Meno inchiostro per ogni numero</h2>
+      <p>Un catalogo di 200.000 prodotti, con 1.536 numeri ciascuno, occupa 1,2 GB. Per tenerlo in memoria e cercare in fretta si scrive ogni numero con meno bit, arrotondandolo a pochi valori possibili.</p>
+      <p>Con 1 bit resta solo il segno: sopra o sotto lo zero. Sono 1.536 risposte sì o no, 192 byte in tutto. <span id="bits-claim">Bastano comunque a ritrovare quasi 9 dei 10 risultati giusti.</span></p>
+      <div class="seg" id="bits-seg" role="group" aria-label="Bit per numero"></div>
+    </div>
+    <div class="fig">
+      <figure class="panel">
+        <div class="bits-head"><span class="small">I primi 64 numeri: in chiaro il valore originale, in pieno quello arrotondato</span></div>
+        <div class="canvas-box" style="padding: 0 16px"><canvas id="bits-bars" role="img" aria-label="Valori originali e arrotondati"></canvas></div>
+        <div class="strip-box"><canvas id="bits-strip" role="img" aria-label="Tutti i 1.536 numeri arrotondati"></canvas></div>
+        <div class="tiles">
+          <div class="tile"><span class="k">byte per prodotto</span><span class="big" id="t-bytes">6.144</span><span class="sub" id="t-bytes-sub">32 bit per numero</span></div>
+          <div class="tile"><span class="k">200.000 prodotti</span><span class="big" id="t-mem">1,2 GB</span><span class="sub" id="t-mem-sub">circa mezz'ora di video HD</span></div>
+          <div class="tile"><span class="k">risultati giusti su 10</span><span class="big" id="t-rec">10,0</span><span class="sub" id="t-rec-sub">confronto con i numeri completi</span></div>
+        </div>
+        <figcaption>Misure sul catalogo Amazon ESCI con OpenAI text-embedding-3-large: a 1, 2 e 4 bit con il metodo KLT, a 8 bit con quantizzazione scalare. L'arrotondamento disegnato sopra è quello uniforme, più semplice, a scopo illustrativo.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="plate" id="griglia">
+    <div class="text">
+      <span class="eyebrow">La tassa della geometria</span>
+      <h2>Una griglia su misura</h2>
+      <p>Arrotondare vuol dire dividere lo spazio in caselle e sostituire ogni punto con il centro della sua casella. Molti metodi usano la stessa griglia in tutte le direzioni. Ma i dati non sono rotondi: si allungano in alcune direzioni più che in altre.</p>
+      <p>Una griglia su misura mette più caselle dove i dati si estendono e meno dove sono stretti. Con le stesse 16 caselle, l'errore scende molto.</p>
+      <p class="muted" id="tax-claim">Nei dati dello studio la griglia su misura (KLT) fa risparmiare in mediana circa 1,4 bit per numero rispetto a TurboQuant centrato. E il risparmio si calcola prima di comprimere, guardando solo la forma dei dati.</p>
+      <div class="seg" id="grid-seg" role="group" aria-label="Tipo di griglia">
+        <button aria-pressed="true" data-mode="0">Griglia uguale per tutti</button>
+        <button aria-pressed="false" data-mode="1">Griglia su misura</button>
+      </div>
+    </div>
+    <div class="fig">
+      <figure class="panel">
+        <div class="canvas-box"><canvas id="grid" role="img" aria-label="Punti, caselle della griglia ed errore di arrotondamento"></canvas></div>
+        <div class="grid-stats">
+          <div class="tile"><span class="k">errore, griglia uguale</span><span class="big num" id="g-a">–</span></div>
+          <div class="tile"><span class="k">errore, su misura</span><span class="big num" id="g-b">–</span></div>
+          <div class="tile"><span class="k">equivale a</span><span class="big" id="g-bits">–</span><span class="sub">bit in più per numero</span></div>
+        </div>
+        <figcaption>500 punti di esempio, 16 caselle in entrambi i casi. Le linee arancioni collegano ogni punto al centro della sua casella: più sono lunghe, più informazione si perde.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="plate" id="risultato">
+    <div class="text">
+      <span class="eyebrow">Il risultato</span>
+      <h2>Il modello conta più del compressore</h2>
+      <div class="split">
+        <span class="hero-num" id="var-model">97%</span>
+        <p>della differenza di qualità dipende da <strong>quale modello</strong> si usa. Il metodo di compressione pesa per il <strong id="var-method">2%</strong>, a parità di bit.</p>
+        <div class="bar" id="var-bar" aria-hidden="true"></div>
+        <div class="legend"><span><i style="background:var(--accent)"></i>modello</span><span><i style="background:var(--warm)"></i>metodo</span><span><i style="background:var(--dot)"></i>combinazione dei due</span></div>
+      </div>
+      <p class="muted" id="dom-claim">Un modello compresso eguaglia spesso un altro modello non compresso, con decine di volte meno memoria.</p>
+    </div>
+    <div class="fig">
+      <figure class="panel">
+        <div class="legend-row" id="front-legend"></div>
+        <div class="svg-box" style="position:relative"><svg id="frontier" viewBox="0 0 760 440" role="img" aria-label="Qualità contro memoria per 14 modelli"></svg><div class="tip" id="front-tip" hidden></div></div>
+        <figcaption>SciFact, 1.000 query su articoli scientifici. Ogni linea è un modello: per ogni budget di memoria mostra il metodo di compressione migliore. I cerchi vuoti sono i modelli senza compressione (float32). Passa sopra una linea per leggerla.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="plate" id="stadi">
+    <div class="text">
+      <span class="eyebrow">Ricerca a due stadi</span>
+      <h2>Prima lo schizzo, poi la lente</h2>
+      <p>Nella pratica la versione compressa serve a scegliere in fretta pochi candidati. Poi si rileggono solo quelli, con i numeri completi.</p>
+      <p id="ts-claim">Con 1 bit per numero basta rileggere 50 candidati per ritrovare quasi tutti i risultati esatti. A quel punto il metodo di compressione decide solo quanti candidati servono.</p>
+    </div>
+    <div class="fig">
+      <figure class="panel">
+        <div class="svg-box"><svg id="funnel" viewBox="0 0 640 230" role="img" aria-label="Ricerca a due stadi"></svg></div>
+        <figcaption>Lo schema della ricerca a due stadi sul catalogo ESCI.</figcaption>
+      </figure>
+      <figure class="panel">
+        <div class="legend-row" id="ts-legend"></div>
+        <div class="svg-box"><svg id="ts" viewBox="0 0 640 300" role="img" aria-label="Risultati ritrovati in funzione dei candidati riletti"></svg></div>
+        <figcaption>Quota dei 10 risultati esatti ritrovati dopo la rilettura, al variare dei candidati. Catalogo ESCI, OpenAI text-embedding-3-large a 1 bit per numero.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="plate" id="previsione">
+    <div class="text">
+      <span class="eyebrow">Previsione</span>
+      <h2>Sapere in anticipo quanto si perde</h2>
+      <p>Comprimere aggiunge un piccolo rumore ai punteggi. Se due risultati hanno punteggi lontani, il rumore non li scambia; se sono vicini, sì.</p>
+      <p>Misurando quanto sono vicini i risultati di un modello si prevede quanta qualità resterà, prima di comprimere qualunque cosa.</p>
+      <p class="muted" id="pred-claim">Errore medio della previsione: 0,005 di recall, cioè meno di un risultato su cento.</p>
+    </div>
+    <div class="fig">
+      <figure class="panel">
+        <div class="legend-row" id="pred-legend"></div>
+        <div class="canvas-box"><canvas id="pred" role="img" aria-label="Recall prevista contro misurata"></canvas><div class="tip" id="pred-tip" hidden></div></div>
+        <figcaption>Ogni punto è un modello compresso con un metodo su un dataset. Sull'asse orizzontale la previsione, su quello verticale la misura. Sulla diagonale la previsione è esatta.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="plate" style="grid-template-columns: minmax(0,1fr)">
+    <div style="display:grid; gap:22px">
+      <span class="eyebrow">In sintesi</span>
+      <h2>Tre cose da portarsi a casa</h2>
+      <div class="takeaways">
+        <div><span class="ix">modello</span><h3>Scegli bene il modello</h3><p class="muted">È la decisione che pesa di più. Un buon modello compresso batte un modello mediocre a piena precisione.</p></div>
+        <div><span class="ix">geometria</span><h3>Rispetta la forma dei dati</h3><p class="muted">Centrare e usare una griglia su misura costa pochi secondi e vale più di un bit per numero.</p></div>
+        <div><span class="ix">previsione</span><h3>Misura prima di comprimere</h3><p class="muted">La forma dei dati dice in anticipo quanti byte servono per la qualità che vuoi.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span class="small" id="foot-cov">Risultati provvisori.</span>
+    <span class="small">Dati: Amazon ESCI (200.000 prodotti, 1.000 ricerche) e BEIR (SciFact, NFCorpus, ArguAna). Le collezioni più grandi sono ancora in calcolo: i numeri di questa pagina si aggiorneranno.</span>
+  </footer>
+</div>
+
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const tok = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const it = (x, d = 3) => (x == null || !isFinite(x)) ? "–" : x.toFixed(d).replace(".", ",");
+  const thou = (x) => String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const redraws = [];
+  const onDraw = (f) => { redraws.push(f); f(); };
+  const redrawAll = () => redraws.forEach((f) => f());
+  let rT; addEventListener("resize", () => { clearTimeout(rT); rT = setTimeout(redrawAll, 120); });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redrawAll);
+  new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+  function canvasCtx(cv, h) {
+    const dpr = window.devicePixelRatio || 1;
+    const w = cv.parentElement.clientWidth - (parseFloat(getComputedStyle(cv.parentElement).paddingLeft) || 0) * 2;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    cv.style.height = h + "px";
+    const ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+  function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function gauss(r) { let u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+  function placeTip(tip, box, x, y, html) {
+    tip.innerHTML = html; tip.hidden = false;
+    const bw = box.clientWidth, tw = tip.offsetWidth, th = tip.offsetHeight;
+    let left = x + 14, top = y - th - 10;
+    if (left + tw > bw - 6) left = x - tw - 14;
+    if (top < 4) top = y + 14;
+    tip.style.left = Math.max(4, left) + "px"; tip.style.top = top + "px";
+  }
+  const clusterColor = (c) => tok(`--c${c + 1}`);
+
+  fetch("data.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(init).catch(() => {
+    document.querySelectorAll(".loading").forEach((e) => e.textContent = "dati non disponibili");
+  });
+
+  function init(D) {
+    $("#status").textContent = "risultati provvisori · " + D.generated.split(" ")[0].split("-").reverse().join("/");
+    const cov = Object.entries(D.coverage).map(([d, n]) => `${d} (${n} modelli)`).join(", ");
+    $("#foot-cov").textContent = `Risultati provvisori, aggiornati al ${D.generated}. Collezioni già analizzate: ${cov}.`;
+    mapFigure(D); vectorFigure(D); compassFigure(D); crowdFigure(D); bitsFigure(D); gridFigure(D);
+    resultFigure(D); stagesFigure(D); predFigure(D);
+  }
+
+  /* ---------------------------------------------------------------- mappa */
+  function mapFigure(D) {
+    const cv = $("#map"), box = $("#map-box"), tip = $("#map-tip");
+    const P = D.map.points, Qs = D.map.queries;
+    const cent = D.map.labels.map((_, c) => { const s = P.filter((p) => p.c === c); return { x: s.reduce((a, p) => a + p.x, 0) / s.length, y: s.reduce((a, p) => a + p.y, 0) / s.length }; });
+    let prog = reduce ? 1 : 0, hover = -1, scr = [];
+    function draw() {
+      const W = box.clientWidth, H = Math.max(340, Math.min(580, W * 0.6));
+      const { ctx, w, h } = canvasCtx(cv, H);
+      const m = 28, sx = (x) => m + x * (w - 2 * m), sy = (y) => m + 8 + (1 - y) * (h - 2 * m - 8);
+      const e = 1 - Math.pow(1 - prog, 3);
+      ctx.clearRect(0, 0, w, h);
+      const surf = tok("--panel"), dot = tok("--dot");
+      scr = P.map((p) => {
+        const c0 = p.c >= 0 ? cent[p.c] : { x: 0.5, y: 0.5 };
+        const x = c0.x + (p.x - c0.x) * e, y = c0.y + (p.y - c0.y) * e;
+        return [sx(x), sy(y)];
+      });
+      const hc = hover >= 0 ? P[hover].c : -2;
+      P.forEach((p, i) => { if (p.c < 0) { ctx.globalAlpha = 0.55 * e; ctx.fillStyle = dot; ctx.beginPath(); ctx.arc(scr[i][0], scr[i][1], 2.2, 0, 7); ctx.fill(); } });
+      P.forEach((p, i) => {
+        if (p.c < 0) return;
+        ctx.globalAlpha = (hc >= 0 && p.c !== hc ? 0.28 : 1) * Math.min(1, e * 1.4);
+        ctx.fillStyle = clusterColor(p.c); ctx.strokeStyle = surf; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(scr[i][0], scr[i][1], i === hover ? 6 : 3.8, 0, 7); ctx.fill(); ctx.stroke();
+      });
+      ctx.globalAlpha = Math.min(1, e * 1.2);
+      Qs.forEach((q, c) => {
+        const x = sx(q.x), y = sy(q.y);
+        star(ctx, x, y, 8, clusterColor(c), surf);
+        ctx.font = "600 12.5px Inter, system-ui, sans-serif";
+        const label = q.label, tw = ctx.measureText(label).width;
+        let lx = x + 12, ly = y - 12;
+        if (lx + tw + 16 > w) lx = x - tw - 28;
+        if (ly < 14) ly = y + 22;
+        ctx.fillStyle = surf; ctx.globalAlpha *= 0.92;
+        roundRect(ctx, lx - 6, ly - 13, tw + 12, 19, 6); ctx.fill();
+        ctx.globalAlpha = Math.min(1, e * 1.2);
+        ctx.fillStyle = tok("--ink"); ctx.fillText(label, lx, ly + 1);
+      });
+      ctx.globalAlpha = 1;
+    }
+    function star(ctx, x, y, r, fill, ring) {
+      ctx.beginPath();
+      for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * 0.45 : r; ctx.lineTo(x + rr * Math.cos(a), y + rr * Math.sin(a)); }
+      ctx.closePath(); ctx.fillStyle = fill; ctx.strokeStyle = ring; ctx.lineWidth = 2; ctx.stroke(); ctx.fill();
+    }
+    onDraw(draw);
+    if (!reduce) { const t0 = performance.now(); const step = (t) => { prog = Math.min(1, (t - t0) / 1300); draw(); if (prog < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
+    function pick(ev) {
+      const r = cv.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
+      let best = -1, bd = 14 * 14;
+      scr.forEach(([px, py], i) => { const d = (px - x) ** 2 + (py - y) ** 2; if (d < bd) { bd = d; best = i; } });
+      if (best !== hover) { hover = best; draw(); }
+      if (best >= 0) {
+        const p = P[best];
+        const grp = p.c >= 0 ? `<span style="opacity:.7">vicino a «${Qs[p.c].q}»</span>` : `<span style="opacity:.7">un prodotto qualsiasi del catalogo</span>`;
+        placeTip(tip, box, scr[best][0], scr[best][1], `<b>${esc(p.t)}</b><br>${grp}`);
+        $("#map-hint").hidden = true;
+      } else tip.hidden = true;
+    }
+    cv.addEventListener("pointermove", pick);
+    cv.addEventListener("pointerdown", pick);
+    cv.addEventListener("pointerleave", () => { hover = -1; tip.hidden = true; draw(); });
+  }
+  function roundRect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  function esc(s) { return s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+  function lerpColor(a, b, t) {
+    const pa = hex(a), pb = hex(b);
+    return `rgb(${pa.map((v, i) => Math.round(v + (pb[i] - v) * t)).join(",")})`;
+  }
+  function hex(c) { c = c.replace("#", ""); if (c.length === 3) c = c.split("").map((x) => x + x).join(""); return [0, 2, 4].map((i) => parseInt(c.slice(i, i + 2), 16)); }
+  function divColor(v, s) { const t = Math.max(-1, Math.min(1, v / s)); return t >= 0 ? lerpColor(tok("--mid"), tok("--pos"), t) : lerpColor(tok("--mid"), tok("--neg"), -t); }
+
+  /* ---------------------------------------------------------------- vettore */
+  const vstats = (v) => { const m = v.reduce((a, x) => a + x, 0) / v.length; const sd = Math.sqrt(v.reduce((a, x) => a + (x - m) ** 2, 0) / v.length); return { sd, absmean: v.reduce((a, x) => a + Math.abs(x), 0) / v.length }; };
+  function vectorFigure(D) {
+    const v = D.vector.v, st = vstats(v);
+    $("#vec-q").textContent = D.vector.q;
+    $("#vec-nums").textContent = "[" + v.slice(0, 8).map((x) => (x >= 0 ? "+" : "−") + Math.abs(x).toFixed(4).replace(".", ",")).join("  ") + "  … altri " + thou(v.length - 8) + " ]";
+    onDraw(() => drawStrip($("#strip"), v, 3 * st.sd, 56));
+  }
+  function drawStrip(cv, v, scale, H) {
+    const { ctx, w, h } = canvasCtx(cv, H);
+    const cols = v.length, bw = w / cols;
+    v.forEach((x, i) => { ctx.fillStyle = divColor(x, scale); ctx.fillRect(i * bw, 0, Math.ceil(bw) + 0.5, h); });
+  }
+
+  /* ---------------------------------------------------------------- bussola */
+  function compassFigure(D) {
+    const seg = $("#compass-seg"), svg = $("#compass"), list = $("#compass-list");
+    const C = { x: 34, y: 300 }, R = 270;
+    let built = false, cur = 0;
+    D.compass.forEach((c, i) => {
+      const b = document.createElement("button"); b.textContent = c.label; b.setAttribute("aria-pressed", i === 0);
+      b.onclick = () => { cur = i; seg.querySelectorAll("button").forEach((x, j) => x.setAttribute("aria-pressed", j === i)); update(); };
+      seg.appendChild(b);
+    });
+    const pt = (ang, r) => [C.x + r * Math.cos(ang), C.y - r * Math.sin(ang)];
+    function base() {
+      let s = "";
+      const a1 = pt(0, R), a2 = pt(Math.PI / 2, R);
+      s += `<path d="M${C.x},${C.y} L${a1[0]},${a1[1]} A${R},${R} 0 0 0 ${a2[0]},${a2[1]} Z" fill="var(--paper)" opacity="0.6"/>`;
+      [[0, "1"], [Math.acos(0.8), "0,8"], [Math.acos(0.6), "0,6"], [Math.acos(0.4), "0,4"], [Math.acos(0.2), "0,2"], [Math.PI / 2, "0"]].forEach(([a, l]) => {
+        const e = pt(a, R), t = pt(a, R + 14);
+        s += `<line x1="${C.x}" y1="${C.y}" x2="${e[0]}" y2="${e[1]}" stroke="var(--grid)" stroke-width="1"/>`;
+        s += `<text class="svg-text" x="${t[0]}" y="${t[1] + 4}" text-anchor="middle">${l}</text>`;
+      });
+      const q = pt(0, R - 6);
+      s += `<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--warm)"/></marker></defs>`;
+      s += `<line x1="${C.x}" y1="${C.y}" x2="${q[0]}" y2="${q[1]}" stroke="var(--warm)" stroke-width="3" marker-end="url(#ah)"/>`;
+      s += `<text class="svg-label" x="${C.x + 12}" y="${C.y + 20}" style="fill:var(--warm)">la ricerca</text>`;
+      s += `<g id="cg-items"></g><circle cx="${C.x}" cy="${C.y}" r="4" fill="var(--ink)"/>`;
+      svg.innerHTML = s;
+      const g = svg.querySelector("#cg-items");
+      for (let i = 0; i < 8; i++) {
+        g.insertAdjacentHTML("beforeend", `<g class="g-item" data-i="${i}" style="transform: translate(${C.x}px, ${C.y}px)"><line x1="0" y1="0" x2="0" y2="0" stroke="var(--dot)" stroke-width="1"/><circle r="11" stroke="var(--panel)" stroke-width="2"/><text text-anchor="middle" dy="4" style="font: 600 10.5px var(--f-mono); fill:#fff">${i + 1}</text><title></title></g>`);
+      }
+      built = true;
+    }
+    function update() {
+      if (!built) base();
+      const items = D.compass[cur].items;
+      svg.querySelectorAll(".g-item").forEach((g, i) => {
+        const it_ = items[i]; const ang = Math.acos(Math.max(-0.2, Math.min(1, it_.s)));
+        const r = R * (0.36 + 0.078 * i);
+        const [x, y] = pt(ang, r);
+        g.style.transform = `translate(${x}px, ${y}px)`;
+        const ln = g.querySelector("line"); ln.setAttribute("x2", C.x - x); ln.setAttribute("y2", C.y - y); ln.setAttribute("opacity", it_.near ? 0.5 : 0.35);
+        g.querySelector("circle").setAttribute("fill", it_.near ? "var(--accent)" : "var(--ink-3)");
+        g.querySelector("title").textContent = `${it_.t} · similarità ${it(it_.s)}`;
+      });
+      list.innerHTML = items.map((x, i) => `<li class="${x.near ? "" : "far"}"><span class="badge" style="background:${x.near ? "var(--accent)" : "var(--ink-3)"}">${i + 1}</span><span class="t" title="${esc(x.t)}">${esc(x.t)}</span><span class="v">${it(x.s)} · ${Math.round(Math.acos(Math.max(-1, Math.min(1, x.s))) * 180 / Math.PI)}°</span></li>`).join("");
+    }
+    update();
+  }
+
+  /* ---------------------------------------------------------------- folla */
+  function crowdFigure(D) {
+    const r = mulberry(7), N = 70, mu = [0.72, 0.5], sd = 0.28;
+    const pts = Array.from({ length: N }, () => [mu[0] + sd * gauss(r), mu[1] + sd * gauss(r)]);
+    const cen = [pts.reduce((a, p) => a + p[0], 0) / N, pts.reduce((a, p) => a + p[1], 0) / N];
+    let t = 0, centered = false;
+    const pairs = Array.from({ length: 900 }, () => [Math.floor(r() * N), Math.floor(r() * N)]).filter(([a, b]) => a !== b);
+    function meanCos(o) {
+      let s = 0; pairs.forEach(([a, b]) => { const u = [pts[a][0] - o[0], pts[a][1] - o[1]], v = [pts[b][0] - o[0], pts[b][1] - o[1]]; s += (u[0] * v[0] + u[1] * v[1]) / (Math.hypot(...u) * Math.hypot(...v)); }); return s / pairs.length;
+    }
+    function draw() {
+      const cv = $("#crowd"); const W = cv.parentElement.clientWidth; const H = Math.max(280, Math.min(400, W * 0.62));
+      const { ctx, w, h } = canvasCtx(cv, H);
+      const x0 = -0.35, x1 = 1.75, y0 = -0.3, y1 = 1.35;
+      const sc = Math.min(w / (x1 - x0), h / (y1 - y0)), ox = (w - sc * (x1 - x0)) / 2, oy = (h - sc * (y1 - y0)) / 2;
+      const X = (x) => ox + (x - x0) * sc, Y = (y) => h - oy - (y - y0) * sc;
+      const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      const o = [cen[0] * e, cen[1] * e];
+      ctx.clearRect(0, 0, w, h);
+      ctx.strokeStyle = tok("--grid"); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(X(x0), Y(0)); ctx.lineTo(X(x1), Y(0)); ctx.moveTo(X(0), Y(y0)); ctx.lineTo(X(0), Y(y1)); ctx.stroke();
+      ctx.strokeStyle = tok("--accent"); ctx.globalAlpha = 0.32; ctx.lineWidth = 1.1;
+      pts.forEach((p) => { ctx.beginPath(); ctx.moveTo(X(o[0]), Y(o[1])); ctx.lineTo(X(p[0]), Y(p[1])); ctx.stroke(); });
+      ctx.globalAlpha = 1; ctx.fillStyle = tok("--accent"); ctx.strokeStyle = tok("--panel"); ctx.lineWidth = 1.2;
+      pts.forEach((p) => { ctx.beginPath(); ctx.arc(X(p[0]), Y(p[1]), 3.6, 0, 7); ctx.fill(); ctx.stroke(); });
+      ctx.fillStyle = tok("--warm"); ctx.beginPath(); ctx.arc(X(o[0]), Y(o[1]), 7, 0, 7); ctx.fill(); ctx.strokeStyle = tok("--panel"); ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.font = "600 12px Inter, system-ui, sans-serif"; ctx.fillStyle = tok("--ink");
+      ctx.fillText("origine", X(o[0]) + 11, Y(o[1]) + 18);
+      $("#crowd-cos").textContent = it(meanCos(o), 2);
+    }
+    onDraw(draw);
+    const btn = $("#crowd-btn");
+    btn.onclick = () => {
+      centered = !centered; btn.setAttribute("aria-pressed", centered); btn.textContent = centered ? "Torna all'origine" : "Centra l'origine";
+      const from = t, to = centered ? 1 : 0, t0 = performance.now(), dur = reduce ? 1 : 1000;
+      const step = (now) => { const k = Math.min(1, (now - t0) / dur); t = from + (to - from) * k; draw(); if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    };
+    const A = D.anisotropy, mx = Math.max(...A.map((a) => a.cos));
+    const hl = new Set([A[0].model, "MPNet", "OpenAI-3-large"]);
+    $("#aniso").innerHTML = A.map((a) => `<div class="row ${hl.has(a.model) ? "hl" : ""}"><span class="name" title="${a.model}">${a.model}</span><span class="track"><span class="fill" style="width:${(a.cos / mx * 100).toFixed(1)}%"></span></span><span class="v">${it(a.cos, 2)}</span></div>`).join("");
+  }
+
+  /* ---------------------------------------------------------------- bit */
+  function bitsFigure(D) {
+    const v = D.vector.v, st = vstats(v), n = v.length;
+    const levels = [32, 8, 4, 2, 1];
+    const byB = Object.fromEntries(D.bits.map((r) => [r.b, r]));
+    let b = 32;
+    const seg = $("#bits-seg");
+    levels.forEach((L) => { const x = document.createElement("button"); x.textContent = L + " bit"; x.setAttribute("aria-pressed", L === b); x.onclick = () => { b = L; seg.querySelectorAll("button").forEach((y, j) => y.setAttribute("aria-pressed", levels[j] === b)); redraw(); }; seg.appendChild(x); });
+    const quant = (x) => {
+      if (b >= 32) return x;
+      if (b === 1) return Math.sign(x) * st.absmean;
+      const a = 3 * st.sd, L = 2 ** b, step = 2 * a / L;
+      const i = Math.max(0, Math.min(L - 1, Math.floor((x + a) / step)));
+      return -a + (i + 0.5) * step;
+    };
+    const memText = { 32: "circa mezz'ora di video HD", 8: "circa un album in qualità CD", 4: "una trentina di foto del telefono", 2: "una quindicina di foto", 1: "meno di dieci foto del telefono" };
+    function redraw() {
+      const q = v.map(quant);
+      const cv = $("#bits-bars"); const { ctx, w, h } = canvasCtx(cv, 170);
+      const k = 64, bw = w / k, mx = Math.max(...v.slice(0, k).map(Math.abs)) * 1.12, y0 = h / 2;
+      ctx.clearRect(0, 0, w, h);
+      ctx.strokeStyle = tok("--rule"); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, y0); ctx.lineTo(w, y0); ctx.stroke();
+      for (let i = 0; i < k; i++) {
+        const x = i * bw + bw * 0.18, ww = bw * 0.64;
+        const ho = v[i] / mx * (h / 2 - 6), hq = q[i] / mx * (h / 2 - 6);
+        ctx.fillStyle = tok("--grid"); ctx.fillRect(x, Math.min(y0, y0 - ho), ww, Math.abs(ho));
+        ctx.fillStyle = q[i] >= 0 ? tok("--pos") : tok("--neg");
+        const top = Math.min(y0, y0 - hq), hh = Math.max(1.5, Math.abs(hq));
+        roundRect(ctx, x + ww * 0.18, top, ww * 0.64, hh, Math.min(2, hh / 2)); ctx.fill();
+      }
+      drawStrip($("#bits-strip"), q, 3 * st.sd, 40);
+      const bytes = n * b / 8, mem = bytes * 200000;
+      $("#t-bytes").textContent = thou(bytes);
+      $("#t-bytes-sub").textContent = b === 32 ? "32 bit per numero (float32)" : `${b} bit per numero, ${Math.round(32 / b)}× meno memoria`;
+      $("#t-mem").textContent = mem >= 1e9 ? it(mem / 1e9, 1) + " GB" : thou(mem / 1e6) + " MB";
+      $("#t-mem-sub").textContent = memText[b];
+      const r = byB[b];
+      const rec = b === 32 ? 1 : r ? (r.klt || r.sq).recall : null;
+      $("#t-rec").textContent = rec == null ? "–" : it(rec * 10, 1);
+      $("#t-rec-sub").textContent = b === 32 ? "riferimento: i numeri completi" : r && r.klt ? `TurboQuant centrato: ${it(r.tq.recall * 10, 1)}` : "quantizzazione scalare";
+    }
+    onDraw(redraw);
+    const r1 = byB[1];
+    if (r1 && r1.klt) $("#bits-claim").textContent = `Bastano comunque a ritrovare ${it(r1.klt.recall * 10, 1)} dei 10 risultati giusti, in media.`;
+  }
+
+  /* ---------------------------------------------------------------- griglia */
+  function gridFigure(D) {
+    const r = mulberry(11), N = 500, th = 28 * Math.PI / 180, s1 = 1, s2 = 0.24;
+    const pts = Array.from({ length: N }, () => { const a = s1 * gauss(r), b = s2 * gauss(r); return [a * Math.cos(th) - b * Math.sin(th), a * Math.sin(th) + b * Math.cos(th)]; });
+    // livelli e soglie di Lloyd-Max per la gaussiana standard
+    const LM = { 1: { lv: [-0.7979, 0.7979], th: [0] }, 2: { lv: [-1.510, -0.4528, 0.4528, 1.510], th: [-0.9816, 0, 0.9816] },
+      3: { lv: [-2.152, -1.344, -0.756, -0.2451, 0.2451, 0.756, 1.344, 2.152], th: [-1.748, -1.050, -0.5006, 0, 0.5006, 1.050, 1.748] } };
+    const siso = Math.sqrt((s1 * s1 + s2 * s2) / 2);
+    const modes = [
+      { ang: -17 * Math.PI / 180, ax: [{ bits: 2, s: siso }, { bits: 2, s: siso }] },
+      { ang: th, ax: [{ bits: 3, s: s1 }, { bits: 1, s: s2 }] },
+    ];
+    const q1 = (x, bits, s) => { const T = LM[bits]; let i = 0; while (i < T.th.length && x / s > T.th[i]) i++; return T.lv[i] * s; };
+    function recon(p, M) {
+      const c = Math.cos(M.ang), sn = Math.sin(M.ang);
+      const u = p[0] * c + p[1] * sn, w = -p[0] * sn + p[1] * c;
+      const qu = q1(u, M.ax[0].bits, M.ax[0].s), qw = q1(w, M.ax[1].bits, M.ax[1].s);
+      return [qu * c - qw * sn, qu * sn + qw * c];
+    }
+    const mse = modes.map((M) => pts.reduce((a, p) => { const q = recon(p, M); return a + (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2; }, 0) / N / 2);
+    $("#g-a").textContent = it(mse[0], 3); $("#g-b").textContent = it(mse[1], 3);
+    $("#g-bits").textContent = "+" + it(0.5 * Math.log2(mse[0] / mse[1]), 1);
+    if (D.tax && D.tax.query) $("#tax-claim").textContent = `Nei dati dello studio la griglia su misura (KLT) fa risparmiare in mediana ${it(D.tax.query, 1)} bit per numero rispetto a TurboQuant centrato. Il risparmio si calcola prima di comprimere, guardando solo la forma dei dati.`;
+    let mode = 0;
+    const seg = $("#grid-seg");
+    seg.querySelectorAll("button").forEach((bt) => bt.onclick = () => { mode = +bt.dataset.mode; seg.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === bt)); draw(); });
+    function draw() {
+      const cv = $("#grid"); const W = cv.parentElement.clientWidth; const H = Math.max(300, Math.min(440, W * 0.7));
+      const { ctx, w, h } = canvasCtx(cv, H);
+      const ext = 3.1, sc = Math.min(w, h) / (2 * ext) * 0.98, cx = w / 2, cy = h / 2;
+      const X = (x) => cx + x * sc, Y = (y) => cy - y * sc;
+      const M = modes[mode], c = Math.cos(M.ang), sn = Math.sin(M.ang), L = 10;
+      ctx.clearRect(0, 0, w, h);
+      // linee delle caselle
+      ctx.strokeStyle = tok("--ink-3"); ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
+      LM[M.ax[0].bits].th.forEach((t) => { const u = t * M.ax[0].s; line(ctx, X(u * c - (-L) * sn), Y(u * sn + (-L) * c), X(u * c - L * sn), Y(u * sn + L * c)); });
+      LM[M.ax[1].bits].th.forEach((t) => { const w_ = t * M.ax[1].s; line(ctx, X(-L * c - w_ * sn), Y(-L * sn + w_ * c), X(L * c - w_ * sn), Y(L * sn + w_ * c)); });
+      ctx.setLineDash([]);
+      // errore
+      ctx.strokeStyle = tok("--warm"); ctx.globalAlpha = 0.55; ctx.lineWidth = 1;
+      const R = pts.map((p) => recon(p, M));
+      pts.forEach((p, i) => line(ctx, X(p[0]), Y(p[1]), X(R[i][0]), Y(R[i][1])));
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = tok("--accent");
+      pts.forEach((p) => { ctx.beginPath(); ctx.arc(X(p[0]), Y(p[1]), 2.2, 0, 7); ctx.fill(); });
+      // centri delle caselle
+      const seen = new Set(); ctx.fillStyle = tok("--ink"); ctx.strokeStyle = tok("--panel"); ctx.lineWidth = 2;
+      LM[M.ax[0].bits].lv.forEach((a) => LM[M.ax[1].bits].lv.forEach((b2) => {
+        const u = a * M.ax[0].s, ww = b2 * M.ax[1].s, x = X(u * c - ww * sn), y = Y(u * sn + ww * c);
+        const key = Math.round(x) + "," + Math.round(y); if (seen.has(key)) return; seen.add(key);
+        ctx.beginPath(); ctx.moveTo(x, y - 6); ctx.lineTo(x + 6, y); ctx.lineTo(x, y + 6); ctx.lineTo(x - 6, y); ctx.closePath(); ctx.stroke(); ctx.fill();
+      }));
+      ctx.font = "500 11.5px 'JetBrains Mono', monospace"; ctx.fillStyle = tok("--ink-2");
+      ctx.fillText(mode === 0 ? "4 × 4 caselle, orientate a caso" : "8 × 2 caselle, allineate ai dati", 12, 20);
+    }
+    function line(ctx, a, b, c2, d) { ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c2, d); ctx.stroke(); }
+    onDraw(draw);
+  }
+
+  /* ---------------------------------------------------------------- risultato */
+  function resultFigure(D) {
+    const V = D.variance;
+    $("#var-model").textContent = Math.round(V.model * 100) + "%";
+    $("#var-method").textContent = Math.round(V.method * 100) + "%";
+    $("#var-bar").innerHTML = `<span style="width:${V.model * 100}%;background:var(--accent)"></span><span style="width:${V.method * 100}%;background:var(--warm)"></span><span style="width:${V.inter * 100}%;background:var(--dot)"></span>`;
+    const ex = D.dominance.examples.find((e) => e.ds === "scifact") || D.dominance.examples[0];
+    $("#dom-claim").innerHTML = `In ${D.dominance.cases} casi su ${D.dominance.of} un modello compresso eguaglia un altro modello senza compressione, con in mediana <strong>${Math.round(D.dominance.median_x)} volte meno memoria</strong>. Su SciFact, ${ex.win} con ${thou(ex.bytes)} byte (${it(ex.ndcg)}) supera ${ex.lose} con ${thou(ex.lose_bytes)} byte (${it(ex.lose_ndcg)}).`;
+    const F = D.frontier, svg = $("#frontier"), tip = $("#front-tip");
+    const named = [ex.win, ex.lose, "e5-base", "MiniLM-L6"].filter((m, i, a) => a.indexOf(m) === i && F.some((f) => f.model === m)).slice(0, 4);
+    const col = (m) => named.includes(m) ? `var(--c${named.indexOf(m) + 1})` : "var(--dot)";
+    $("#front-legend").innerHTML = named.map((m) => `<span><i style="background:${col(m)}"></i>${m}</span>`).join("") + `<span><i style="background:var(--dot)"></i>altri modelli</span><span><i class="ring"></i>senza compressione</span>`;
+    const W = 760, H = 440, ml = 54, mr = 128, mt = 18, mb = 46;
+    const all = F.flatMap((f) => [...f.pts.map((p) => p[1]), f.float[1]]);
+    const ylo = Math.floor((Math.min(...all) - 0.005) * 50) / 50, yhi = Math.ceil((Math.max(...all) + 0.005) * 50) / 50;
+    const xl = 5, xh = 13;
+    const X = (b) => ml + (Math.log2(b) - xl) / (xh - xl) * (W - ml - mr), Y = (y) => mt + (yhi - y) / (yhi - ylo) * (H - mt - mb);
+    let s = "";
+    for (let e = xl; e <= xh; e++) { const b = 2 ** e, x = X(b); s += `<line x1="${x}" x2="${x}" y1="${mt}" y2="${H - mb}" stroke="var(--grid)"/><text class="svg-text" x="${x}" y="${H - mb + 18}" text-anchor="middle">${b >= 1024 ? b / 1024 + " KB" : b + " B"}</text>`; }
+    for (let y = ylo; y <= yhi + 1e-9; y += 0.02) { const yy = Y(y); s += `<line x1="${ml}" x2="${W - mr}" y1="${yy}" y2="${yy}" stroke="var(--grid)"/><text class="svg-text" x="${ml - 8}" y="${yy + 4}" text-anchor="end">${it(y, 2)}</text>`; }
+    s += `<text class="svg-text" x="${(ml + W - mr) / 2}" y="${H - 8}" text-anchor="middle">memoria per documento (scala logaritmica)</text>`;
+    s += `<text class="svg-text" transform="translate(14 ${(mt + H - mb) / 2}) rotate(-90)" text-anchor="middle">qualità della ricerca (nDCG@10)</text>`;
+    const order = [...F].sort((a, b) => named.includes(a.model) - named.includes(b.model));
+    order.forEach((f) => {
+      const hl = named.includes(f.model), pts = [...f.pts].sort((a, b) => a[0] - b[0]);
+      const d = pts.map((p, i) => `${i ? "L" : "M"}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(" ");
+      s += `<g class="fl" data-m="${f.model}"><path d="${d}" fill="none" stroke="${col(f.model)}" stroke-width="${hl ? 2.4 : 1.4}" stroke-linejoin="round" stroke-linecap="round"/>`;
+      if (hl) pts.forEach((p) => s += `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3.2" fill="${col(f.model)}" stroke="var(--panel)" stroke-width="1.5"/>`);
+      s += `<circle cx="${X(f.float[0])}" cy="${Y(f.float[1])}" r="5" fill="var(--panel)" stroke="${col(f.model)}" stroke-width="2"/></g>`;
+    });
+    // etichette dirette dei modelli evidenziati, senza sovrapposizioni
+    const labs = named.map((m) => { const f = F.find((x) => x.model === m); const p = [...f.pts].sort((a, b) => a[0] - b[0]).pop(); const lastX = Math.max(p[0], f.float[0]); return { m, y: Y(f.float[0] >= p[0] ? f.float[1] : p[1]), x: X(lastX) }; }).sort((a, b) => a.y - b.y);
+    for (let i = 1; i < labs.length; i++) if (labs[i].y - labs[i - 1].y < 15) labs[i].y = labs[i - 1].y + 15;
+    labs.forEach((l) => s += `<text class="svg-label" x="${W - mr + 14}" y="${l.y + 4}">${l.m}</text><line x1="${l.x + 7}" x2="${W - mr + 10}" y1="${l.y}" y2="${l.y}" stroke="var(--rule)"/>`);
+    // annotazione del confronto
+    const fw = F.find((f) => f.model === ex.win), pw = fw && fw.pts.find((p) => Math.abs(p[0] - ex.bytes) < 1e-6);
+    const fl = F.find((f) => f.model === ex.lose);
+    if (pw && fl) {
+      s += `<line x1="${X(pw[0])}" x2="${X(fl.float[0])}" y1="${Y(fl.float[1])}" y2="${Y(fl.float[1])}" stroke="var(--ink-2)" stroke-dasharray="3 4"/>`;
+      s += `<line x1="${X(pw[0])}" x2="${X(pw[0])}" y1="${Y(pw[1]) + 5}" y2="${Y(fl.float[1])}" stroke="var(--ink-2)" stroke-dasharray="3 4"/>`;
+      s += `<text class="svg-text" x="${Math.sqrt(X(512) * X(2048))}" y="${Y(fl.float[1]) - 8}" text-anchor="middle" style="fill:var(--ink)">${Math.round(ex.lose_bytes / ex.bytes)}× meno memoria, qualità più alta</text>`;
+    }
+    svg.innerHTML = s;
+    const groups = [...svg.querySelectorAll(".fl")];
+    const pts = F.map((f) => ({ m: f.model, f, xy: [...f.pts.map((p) => [X(p[0]), Y(p[1]), p]), [X(f.float[0]), Y(f.float[1]), [f.float[0], f.float[1], "float32"]]] }));
+    function onMove(ev) {
+      const r = svg.getBoundingClientRect(), k = W / r.width, x = (ev.clientX - r.left) * k, y = (ev.clientY - r.top) * k;
+      let best = null, bd = 30 * 30;
+      pts.forEach((o) => o.xy.forEach((q) => { const d = (q[0] - x) ** 2 + (q[1] - y) ** 2; if (d < bd) { bd = d; best = { o, q }; } }));
+      groups.forEach((g) => g.style.opacity = best && g.dataset.m !== best.o.m ? 0.25 : 1);
+      if (best) {
+        const p = best.q[2], label = p[2] === "float32" ? "senza compressione" : p[2].replace(/_/g, " ").replace("weighting-", "pesi ").replace("centered", "centrato");
+        placeTip(tip, svg.parentElement, best.q[0] / k, best.q[1] / k, `<b>${best.o.m}</b><br>${label}: ${thou(p[0])} byte, nDCG ${it(p[1])}`);
+      } else tip.hidden = true;
+    }
+    svg.addEventListener("pointermove", onMove); svg.addEventListener("pointerdown", onMove);
+    svg.addEventListener("pointerleave", () => { groups.forEach((g) => g.style.opacity = 1); tip.hidden = true; });
+  }
+
+  /* ---------------------------------------------------------------- due stadi */
+  function stagesFigure(D) {
+    const b1 = D.bits.find((r) => r.b === 1);
+    const ts = b1 && b1.klt ? b1.klt.ts : null;
+    const n = D.esci_n || 200000;
+    const f = $("#funnel");
+    const rows = [
+      { w: 600, label: `${thou(n)} prodotti`, note: "versione compressa: 1 bit per numero, 38 MB", fill: "var(--accent)", op: 0.18 },
+      { w: 250, label: "50 candidati", note: "scelti in un attimo", fill: "var(--accent)", op: 0.4 },
+      { w: 110, label: "10 risultati", note: "riletti con i numeri completi", fill: "var(--warm)", op: 1 },
+    ];
+    let s = `<defs><marker id="fa" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink-3)"/></marker></defs>`;
+    rows.forEach((r, i) => {
+      const y = 18 + i * 72, x = (640 - r.w) / 2;
+      s += `<rect x="${x}" y="${y}" width="${r.w}" height="40" rx="12" fill="${r.fill}" fill-opacity="${r.op}" stroke="${r.fill}" stroke-opacity="0.6"/>`;
+      s += `<text x="320" y="${y + 25}" text-anchor="middle" style="font: 700 15px var(--f-display); fill: ${i === 2 ? "#fff" : "var(--ink)"}">${r.label}</text>`;
+      if (i < 2) { s += `<line x1="320" x2="320" y1="${y + 44}" y2="${y + 66}" stroke="var(--ink-3)" stroke-width="1.5" marker-end="url(#fa)"/><text class="svg-text" x="332" y="${y + 59}">${r.note}</text>`; }
+      else s += `<text class="svg-text" x="${x + r.w + 12}" y="${y + 25}">${r.note}</text>`;
+    });
+    f.innerHTML = s;
+    if (!ts) return;
+    if (ts["50"]) $("#ts-claim").textContent = `Con 1 bit per numero basta rileggere 50 candidati per ritrovare il ${it(ts["50"] * 100, 1)}% dei risultati esatti. A quel punto il metodo di compressione decide solo quanti candidati servono.`;
+    const ks = Object.keys(ts).map(Number).sort((a, b) => a - b);
+    const series = [{ name: "KLT a 1 bit", d: b1.klt.ts, c: "var(--c1)" }, { name: "TurboQuant centrato a 1 bit", d: b1.tq.ts, c: "var(--c2)" }];
+    $("#ts-legend").innerHTML = series.map((x) => `<span><i style="background:${x.c}"></i>${x.name}</span>`).join("");
+    const W = 640, H = 300, ml = 52, mr = 24, mt = 16, mb = 42, ylo = 0.78;
+    const X = (k) => ml + (Math.log10(k) - 1) / 2 * (W - ml - mr), Y = (y) => mt + (1 - y) / (1 - ylo) * (H - mt - mb);
+    let g = "";
+    ks.forEach((k) => g += `<line x1="${X(k)}" x2="${X(k)}" y1="${mt}" y2="${H - mb}" stroke="var(--grid)"/><text class="svg-text" x="${X(k)}" y="${H - mb + 18}" text-anchor="middle">${k}</text>`);
+    [0.8, 0.85, 0.9, 0.95, 1].forEach((y) => g += `<line x1="${ml}" x2="${W - mr}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--grid)"/><text class="svg-text" x="${ml - 8}" y="${Y(y) + 4}" text-anchor="end">${Math.round(y * 100)}%</text>`);
+    g += `<text class="svg-text" x="${(ml + W - mr) / 2}" y="${H - 6}" text-anchor="middle">candidati riletti con i numeri completi</text>`;
+    series.forEach((sr) => {
+      const p = ks.filter((k) => sr.d[k] != null).map((k) => [X(k), Y(sr.d[k]), k, sr.d[k]]);
+      g += `<path d="${p.map((q, i) => (i ? "L" : "M") + q[0] + "," + q[1]).join(" ")}" fill="none" stroke="${sr.c}" stroke-width="2.4" stroke-linejoin="round"/>`;
+      p.forEach((q) => g += `<circle cx="${q[0]}" cy="${q[1]}" r="4.5" fill="${sr.c}" stroke="var(--panel)" stroke-width="2"><title>${sr.name}: ${q[2]} candidati → ${it(q[3] * 100, 1)}%</title></circle>`);
+    });
+    $("#ts").innerHTML = g;
+  }
+
+  /* ---------------------------------------------------------------- previsione */
+  function predFigure(D) {
+    const P = D.predictor, tip = $("#pred-tip");
+    const groups = [{ k: "rotazione", name: "TurboQuant, RaBitQ, PQ, SQ", c: "--c1" }, { k: "KLT", name: "KLT", c: "--c2" }, { k: "altri", name: "binario (lo sottostima)", c: "--c3" }];
+    $("#pred-legend").innerHTML = groups.map((g) => `<span><i style="background:var(${g.c}); height:10px; width:10px; border-radius:50%; vertical-align:-1px"></i>${g.name}</span>`).join("");
+    $("#pred-claim").textContent = `Errore medio della previsione: ${it(D.pred_mae, 3)} di recall, meno di un risultato su cento. Fa eccezione il binario, che il predittore sottostima di ${it(D.pred_mae_bin, 2)}.`;
+    let scr = [];
+    function draw() {
+      const cv = $("#pred"); const W = cv.parentElement.clientWidth; const S = Math.max(300, Math.min(470, W));
+      const { ctx, w, h } = canvasCtx(cv, S);
+      const m = { l: 50, r: 16, t: 14, b: 42 }, lo = 0.2;
+      const X = (x) => m.l + (x - lo) / (1 - lo) * (w - m.l - m.r), Y = (y) => h - m.b - (y - lo) / (1 - lo) * (h - m.t - m.b);
+      ctx.clearRect(0, 0, w, h);
+      ctx.strokeStyle = tok("--grid"); ctx.lineWidth = 1; ctx.font = "11px 'JetBrains Mono', monospace"; ctx.fillStyle = tok("--ink-2");
+      for (let v = 0.2; v <= 1.0001; v += 0.2) {
+        ctx.beginPath(); ctx.moveTo(X(v), m.t); ctx.lineTo(X(v), h - m.b); ctx.moveTo(m.l, Y(v)); ctx.lineTo(w - m.r, Y(v)); ctx.stroke();
+        ctx.textAlign = "center"; ctx.fillText(it(v, 1), X(v), h - m.b + 16); ctx.textAlign = "right"; ctx.fillText(it(v, 1), m.l - 8, Y(v) + 4);
+      }
+      ctx.textAlign = "center"; ctx.fillText("prevista senza comprimere", (m.l + w - m.r) / 2, h - 8);
+      ctx.save(); ctx.translate(13, (m.t + h - m.b) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText("misurata", 0, 0); ctx.restore();
+      ctx.textAlign = "left";
+      ctx.strokeStyle = tok("--ink-2"); ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(X(lo), Y(lo)); ctx.lineTo(X(1), Y(1)); ctx.stroke(); ctx.setLineDash([]);
+      const surf = tok("--panel");
+      scr = [];
+      groups.forEach((g) => {
+        ctx.fillStyle = tok(g.c); ctx.strokeStyle = surf; ctx.lineWidth = 1;
+        P.forEach((p) => { if (p[2] !== g.k || p[0] < lo || p[1] < lo) return; const x = X(p[0]), y = Y(p[1]); scr.push([x, y, p]); ctx.beginPath(); ctx.arc(x, y, 3.4, 0, 7); ctx.fill(); ctx.stroke(); });
+      });
+    }
+    onDraw(draw);
+    const cv = $("#pred");
+    const mv = (ev) => {
+      const r = cv.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
+      let best = null, bd = 10 * 10; scr.forEach((q) => { const d = (q[0] - x) ** 2 + (q[1] - y) ** 2; if (d < bd) { bd = d; best = q; } });
+      if (best) placeTip(tip, cv.parentElement, best[0], best[1], `prevista <b>${it(best[2][0])}</b> · misurata <b>${it(best[2][1])}</b>`); else tip.hidden = true;
+    };
+    cv.addEventListener("pointermove", mv); cv.addEventListener("pointerdown", mv); cv.addEventListener("pointerleave", () => tip.hidden = true);
+  }
+})();
+</script>

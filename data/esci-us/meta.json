@@ -1,0 +1,22 @@
+{
+ "name": "esci-us",
+ "key": "esci-us",
+ "source": "search-tech-2026",
+ "gains": {
+  "E": 1.0,
+  "S": 0.1,
+  "C": 0.01,
+  "I": 0.0
+ },
+ "max_chars": 600,
+ "exclude_self": false,
+ "domain": "e-commerce",
+ "n_docs": 200000,
+ "n_queries": 1000,
+ "n_qrels": 20156,
+ "n_qrels_positive": 16762,
+ "corpus_ids_sha1": "1971dc147e5863d6e8cc3c06e5117253b1021622",
+ "queries_ids_sha1": "e447d8826917ad464d2933c8599348ed0262f1db",
+ "path": "/home/alepom/progetti/search-tech-2026/data/esci/prepared/us",
+ "note": "Amazon ESCI (Reddy et al. 2022), campione del Lab 2"
+}

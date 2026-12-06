@@ -1,0 +1,17 @@
+{
+ "dataset": "nfcorpus",
+ "model": "granite-embedding-278m-multilingual",
+ "n": 3633,
+ "d": 768,
+ "n_queries": 323,
+ "run_id": "float32",
+ "method": "float32",
+ "bits": 32,
+ "bytes_per_vec": 3072,
+ "recall@10": 1.0,
+ "ndcg@10": {
+  "mean": 0.2892649446057777,
+  "ci_lo": 0.2553781996106824,
+  "ci_hi": 0.3222065072740813
+ }
+}

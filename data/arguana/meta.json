@@ -1,0 +1,15 @@
+{
+ "name": "arguana",
+ "key": "arguana",
+ "source": "beir",
+ "max_queries": 1000,
+ "exclude_self": true,
+ "domain": "argument retrieval",
+ "n_docs": 8674,
+ "n_queries": 1000,
+ "n_qrels": 997,
+ "n_qrels_positive": 997,
+ "corpus_ids_sha1": "f3193bba8b7fdbcf196269db84086eca0ee96879",
+ "queries_ids_sha1": "1861300bdfe35bcf4b9beab0e779f3eaa8956a0f",
+ "url": "https://public.ukp.informatik.tu-darmstadt.de/thakur/BEIR/datasets/arguana.zip"
+}

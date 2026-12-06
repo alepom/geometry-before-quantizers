@@ -1,0 +1,17 @@
+{
+ "dataset": "scifact",
+ "model": "mxbai-embed-large-v1",
+ "n": 5183,
+ "d": 1024,
+ "n_queries": 300,
+ "run_id": "float32",
+ "method": "float32",
+ "bits": 32,
+ "bytes_per_vec": 4096,
+ "recall@10": 1.0,
+ "ndcg@10": {
+  "mean": 0.7389318593634807,
+  "ci_lo": 0.696243960883389,
+  "ci_hi": 0.7801078646331704
+ }
+}

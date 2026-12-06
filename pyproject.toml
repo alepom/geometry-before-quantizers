@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "geoq"
+version = "0.1.0"
+description = "Harness per lo studio 'Geometry before quantizers': compressione degli embedding e geometria della rappresentazione"
+requires-python = ">=3.12"
+# Versioni bloccate: le stesse collaudate in search-tech-2026 (vedi README per torch cu128).
+dependencies = [
+  "numpy==2.5.3",
+  "scipy==1.18.1",
+  "pandas==3.0.6",
+  "pyarrow==25.0.1",
+  "faiss-cpu==1.15.1",
+  "sentence-transformers==6.1.0",
+  "transformers==5.18.0",
+  "huggingface_hub==1.33.0",
+  "scikit-learn==1.9.1",
+  "PyYAML==6.0.3",
+  "tqdm==4.70.1",
+  "requests==2.34.2",
+  "einops==0.8.2",            # richiesto da nomic-embed-text (codice remoto)
+]
+
+[project.optional-dependencies]
+api = ["openai==3.24.0", "google-genai==2.28.0"]
+dev = ["pytest==9.1.1"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

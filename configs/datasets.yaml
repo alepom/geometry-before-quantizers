@@ -1,0 +1,47 @@
+# Registry dei dataset. Formato unificato in data/<nome>/:
+#   corpus.parquet  (doc_id, text) · queries.parquet (query_id, text) · qrels.parquet (query_id, doc_id, gain)
+# max_queries: campione casuale (seed 42) tra le query con almeno un giudizio positivo.
+# exclude_self: esclude dal ranking il documento con lo stesso id della query (convenzione BEIR).
+
+esci-us:
+  source: search-tech-2026          # Lab 2: 200.000 prodotti, 1.000 query di test, giudizi E/S/C/I
+  gains: {E: 1.0, S: 0.1, C: 0.01, I: 0.0}
+  max_chars: 600                    # identico al troncamento usato per gli embedding OpenAI già pagati
+  exclude_self: false
+  domain: e-commerce
+
+scifact:
+  source: beir
+  max_queries: 1000
+  exclude_self: true
+  domain: scientific claims
+nfcorpus:
+  source: beir
+  max_queries: 1000
+  exclude_self: true
+  domain: medical
+fiqa:
+  source: beir
+  max_queries: 1000
+  exclude_self: true
+  domain: finance QA
+arguana:
+  source: beir
+  max_queries: 1000
+  exclude_self: true
+  domain: argument retrieval
+scidocs:
+  source: beir
+  max_queries: 1000
+  exclude_self: true
+  domain: citation prediction
+trec-covid:
+  source: beir
+  max_queries: 1000
+  exclude_self: true
+  domain: bio-medical (giudizi densi, solo 50 query)
+quora:
+  source: beir
+  max_queries: 1000
+  exclude_self: true
+  domain: duplicate questions (margini minimi, stress test)

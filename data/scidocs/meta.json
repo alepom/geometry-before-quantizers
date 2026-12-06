@@ -1,0 +1,15 @@
+{
+ "name": "scidocs",
+ "key": "scidocs",
+ "source": "beir",
+ "max_queries": 1000,
+ "exclude_self": true,
+ "domain": "citation prediction",
+ "n_docs": 25657,
+ "n_queries": 1000,
+ "n_qrels": 29928,
+ "n_qrels_positive": 4928,
+ "corpus_ids_sha1": "52f3e7a1b004a02669cc65395f60a6c166ee5eb3",
+ "queries_ids_sha1": "8969c7b8d618aa2ee10f03541b1e0d07dfa8f89a",
+ "url": "https://public.ukp.informatik.tu-darmstadt.de/thakur/BEIR/datasets/scidocs.zip"
+}

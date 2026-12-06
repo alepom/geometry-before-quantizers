@@ -1,0 +1,17 @@
+{
+ "dataset": "arguana",
+ "model": "gte-modernbert-base",
+ "n": 8674,
+ "d": 768,
+ "n_queries": 1000,
+ "run_id": "float32",
+ "method": "float32",
+ "bits": 32,
+ "bytes_per_vec": 3072,
+ "recall@10": 1.0,
+ "ndcg@10": {
+  "mean": 0.7448925820640664,
+  "ci_lo": 0.7266580412103855,
+  "ci_hi": 0.763402591779187
+ }
+}

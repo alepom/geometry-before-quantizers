@@ -1,0 +1,15 @@
+{
+ "name": "scifact",
+ "key": "scifact",
+ "source": "beir",
+ "max_queries": 1000,
+ "exclude_self": true,
+ "domain": "scientific claims",
+ "n_docs": 5183,
+ "n_queries": 300,
+ "n_qrels": 339,
+ "n_qrels_positive": 339,
+ "corpus_ids_sha1": "282b0079ba173cfeefb61eecbabb493f8af43098",
+ "queries_ids_sha1": "22f5b610153dd10c45250f8882aaab873584f073",
+ "url": "https://public.ukp.informatik.tu-darmstadt.de/thakur/BEIR/datasets/scifact.zip"
+}

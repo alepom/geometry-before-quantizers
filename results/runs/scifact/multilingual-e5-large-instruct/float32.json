@@ -1,0 +1,17 @@
+{
+ "dataset": "scifact",
+ "model": "multilingual-e5-large-instruct",
+ "n": 5183,
+ "d": 1024,
+ "n_queries": 300,
+ "run_id": "float32",
+ "method": "float32",
+ "bits": 32,
+ "bytes_per_vec": 4096,
+ "recall@10": 1.0,
+ "ndcg@10": {
+  "mean": 0.7117053010257901,
+  "ci_lo": 0.6683040045591803,
+  "ci_hi": 0.7512608495796664
+ }
+}

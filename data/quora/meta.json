@@ -1,0 +1,15 @@
+{
+ "name": "quora",
+ "key": "quora",
+ "source": "beir",
+ "max_queries": 1000,
+ "exclude_self": true,
+ "domain": "duplicate questions (margini minimi, stress test)",
+ "n_docs": 522931,
+ "n_queries": 1000,
+ "n_qrels": 1664,
+ "n_qrels_positive": 1664,
+ "corpus_ids_sha1": "49eb83cac20f7c1a2dab7ffc51f4bfa65d81c70f",
+ "queries_ids_sha1": "8d3b0461da317277f4f8f86ebe50286a83de18a9",
+ "url": "https://public.ukp.informatik.tu-darmstadt.de/thakur/BEIR/datasets/quora.zip"
+}

@@ -1,0 +1,17 @@
+{
+ "dataset": "scifact",
+ "model": "all-minilm-l6-v2",
+ "n": 5183,
+ "d": 384,
+ "n_queries": 300,
+ "run_id": "float32",
+ "method": "float32",
+ "bits": 32,
+ "bytes_per_vec": 1536,
+ "recall@10": 1.0,
+ "ndcg@10": {
+  "mean": 0.6463118863003394,
+  "ci_lo": 0.599645791094045,
+  "ci_hi": 0.6927976599651098
+ }
+}

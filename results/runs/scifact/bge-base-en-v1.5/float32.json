@@ -1,0 +1,17 @@
+{
+ "dataset": "scifact",
+ "model": "bge-base-en-v1.5",
+ "n": 5183,
+ "d": 768,
+ "n_queries": 300,
+ "run_id": "float32",
+ "method": "float32",
+ "bits": 32,
+ "bytes_per_vec": 3072,
+ "recall@10": 1.0,
+ "ndcg@10": {
+  "mean": 0.740391287918679,
+  "ci_lo": 0.6992165078144542,
+  "ci_hi": 0.7796574300550352
+ }
+}

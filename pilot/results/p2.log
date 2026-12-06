@@ -1,0 +1,34 @@
+{'model': 'multilingual-e5-base', 'method': 'KLT-MSE', 'bits': 1, 'recall@10': 0.7071, 'ndcg@10': 0.40073609157580303, 'ndcg@10_float': 0.4266844555403352} 58s
+{'model': 'multilingual-e5-base', 'method': 'KLT-DOC', 'bits': 1, 'recall@10': 0.7131000000000001, 'ndcg@10': 0.39447673815857703, 'ndcg@10_float': 0.4266844555403352} 79s
+{'model': 'multilingual-e5-base', 'method': 'KLT-QW', 'bits': 1, 'recall@10': 0.719, 'ndcg@10': 0.39493303238730265, 'ndcg@10_float': 0.4266844555403352} 111s
+{'model': 'multilingual-e5-base', 'method': 'TurboQuant-mse-centered', 'bits': 1, 'recall@10': 0.4706, 'ndcg@10': 0.32773199980985435, 'ndcg@10_float': 0.4266844555403352} 131s
+{'model': 'multilingual-e5-base', 'method': 'KLT-MSE', 'bits': 2, 'recall@10': 0.8252, 'ndcg@10': 0.41864885442207234, 'ndcg@10_float': 0.4266844555403352} 161s
+{'model': 'multilingual-e5-base', 'method': 'KLT-DOC', 'bits': 2, 'recall@10': 0.8474, 'ndcg@10': 0.4194822297367702, 'ndcg@10_float': 0.4266844555403352} 189s
+{'model': 'multilingual-e5-base', 'method': 'KLT-QW', 'bits': 2, 'recall@10': 0.8511, 'ndcg@10': 0.4196243426154435, 'ndcg@10_float': 0.4266844555403352} 243s
+{'model': 'multilingual-e5-base', 'method': 'TurboQuant-mse-centered', 'bits': 2, 'recall@10': 0.7025999999999999, 'ndcg@10': 0.3962675705709785, 'ndcg@10_float': 0.4266844555403352} 267s
+{'model': 'multilingual-e5-base', 'method': 'KLT-MSE', 'bits': 4, 'recall@10': 0.9256000000000001, 'ndcg@10': 0.42793509107179656, 'ndcg@10_float': 0.4266844555403352} 311s
+{'model': 'multilingual-e5-base', 'method': 'KLT-DOC', 'bits': 4, 'recall@10': 0.9421000000000002, 'ndcg@10': 0.4268844331241536, 'ndcg@10_float': 0.4266844555403352} 356s
+{'model': 'multilingual-e5-base', 'method': 'KLT-QW', 'bits': 4, 'recall@10': 0.942, 'ndcg@10': 0.42666619868525707, 'ndcg@10_float': 0.4266844555403352} 439s
+{'model': 'multilingual-e5-base', 'method': 'TurboQuant-mse-centered', 'bits': 4, 'recall@10': 0.9063000000000002, 'ndcg@10': 0.4250696283212919, 'ndcg@10_float': 0.4266844555403352} 467s
+{'model': 'text-embedding-3-large-1536', 'method': 'KLT-MSE', 'bits': 1, 'recall@10': 0.8462000000000001, 'ndcg@10': 0.4728711860510971, 'ndcg@10_float': 0.48385011564429165} 69s
+{'model': 'text-embedding-3-large-1536', 'method': 'KLT-DOC', 'bits': 1, 'recall@10': 0.8643000000000002, 'ndcg@10': 0.47543633594502127, 'ndcg@10_float': 0.48385011564429165} 93s
+{'model': 'text-embedding-3-large-1536', 'method': 'KLT-QW', 'bits': 1, 'recall@10': 0.8657, 'ndcg@10': 0.4726866492946774, 'ndcg@10_float': 0.48385011564429165} 127s
+{'model': 'text-embedding-3-large-1536', 'method': 'TurboQuant-mse-centered', 'bits': 1, 'recall@10': 0.8009, 'ndcg@10': 0.47431519512065884, 'ndcg@10_float': 0.48385011564429165} 155s
+{'model': 'text-embedding-3-large-1536', 'method': 'KLT-MSE', 'bits': 2, 'recall@10': 0.9088000000000002, 'ndcg@10': 0.47771156063231646, 'ndcg@10_float': 0.48385011564429165} 186s
+{'model': 'text-embedding-3-large-1536', 'method': 'KLT-DOC', 'bits': 2, 'recall@10': 0.9302000000000001, 'ndcg@10': 0.47881931197241373, 'ndcg@10_float': 0.48385011564429165} 215s
+{'model': 'text-embedding-3-large-1536', 'method': 'KLT-QW', 'bits': 2, 'recall@10': 0.9300000000000002, 'ndcg@10': 0.47856354510074645, 'ndcg@10_float': 0.48385011564429165} 265s
+{'model': 'text-embedding-3-large-1536', 'method': 'TurboQuant-mse-centered', 'bits': 2, 'recall@10': 0.8760000000000001, 'ndcg@10': 0.4804623271042716, 'ndcg@10_float': 0.48385011564429165} 295s
+{'model': 'text-embedding-3-large-1536', 'method': 'KLT-MSE', 'bits': 4, 'recall@10': 0.9555000000000001, 'ndcg@10': 0.4819310979993045, 'ndcg@10_float': 0.48385011564429165} 339s
+{'model': 'text-embedding-3-large-1536', 'method': 'KLT-DOC', 'bits': 4, 'recall@10': 0.9671000000000002, 'ndcg@10': 0.4828761440275834, 'ndcg@10_float': 0.48385011564429165} 385s
+{'model': 'text-embedding-3-large-1536', 'method': 'KLT-QW', 'bits': 4, 'recall@10': 0.9682000000000002, 'ndcg@10': 0.482956518503644, 'ndcg@10_float': 0.48385011564429165} 472s
+{'model': 'text-embedding-3-large-1536', 'method': 'TurboQuant-mse-centered', 'bits': 4, 'recall@10': 0.9569000000000001, 'ndcg@10': 0.4816742379794561, 'ndcg@10_float': 0.48385011564429165} 508s
+bits                                                     1      2      4
+model                       method                                      
+multilingual-e5-base        KLT-DOC                  0.713  0.847  0.942
+                            KLT-MSE                  0.707  0.825  0.926
+                            KLT-QW                   0.719  0.851  0.942
+                            TurboQuant-mse-centered  0.471  0.703  0.906
+text-embedding-3-large-1536 KLT-DOC                  0.864  0.930  0.967
+                            KLT-MSE                  0.846  0.909  0.956
+                            KLT-QW                   0.866  0.930  0.968
+                            TurboQuant-mse-centered  0.801  0.876  0.957

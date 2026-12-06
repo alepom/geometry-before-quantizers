@@ -1,0 +1,30 @@
+# Griglia dei metodi. Ogni voce si espande nel prodotto cartesiano dei campi che sono liste.
+# bits = bit per dimensione (nominali); i byte reali per vettore sono misurati e salvati a parte.
+k_max: 1000                                # candidati recuperati dall'indice compresso
+rescore_ks: [10, 20, 50, 100, 200, 500, 1000]
+predict: true                              # calibra κ e simula la recall (legge rumore/margine, C1)
+predict_queries: 200                       # query usate per calibrare κ
+predict_draws: 4
+seed: 0
+
+methods:
+  # --- data-oblivious
+  - {method: binary_sym, bits: 1, centered: [false, true]}     # Hamming, query binarizzata (prassi comune)
+  - {method: binary_asym, bits: 1, centered: [false, true]}    # query float · segni
+  - {method: turboquant, bits: [1, 2, 3, 4], centered: [false, true]}
+  - {method: turboquant, bits: [5, 6], centered: true}         # curva della tassa in bit (H3, protocollo v1)
+  - {method: rabitq, bits: [1, 2, 4]}                          # FAISS IndexRaBitQ
+  # --- data-aware
+  - {method: sq, bits: [4, 8]}                                 # scalare per dimensione (min/max del corpus)
+  - {method: klt, bits: [0.5, 1, 2, 4], weighting: [mse, doc, query]}
+  - {method: pq, bits: [1, 2, 4]}                              # FAISS, 8 bit per sotto-quantizzatore
+  - {method: opq, bits: [1, 2, 4]}
+
+# Griglia ridotta per prove veloci: python -m geoq.run ... --grid quick
+quick:
+  - {method: binary_sym, bits: 1, centered: true}
+  - {method: turboquant, bits: [1, 2, 4], centered: [false, true]}
+  - {method: rabitq, bits: [1, 2, 4]}
+  - {method: sq, bits: [4, 8]}
+  - {method: klt, bits: [1, 2, 4], weighting: [mse, doc, query]}
+  - {method: pq, bits: [2]}

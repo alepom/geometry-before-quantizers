@@ -1,0 +1,17 @@
+{
+ "dataset": "scifact",
+ "model": "nomic-embed-text-v1.5",
+ "n": 5183,
+ "d": 768,
+ "n_queries": 300,
+ "run_id": "float32",
+ "method": "float32",
+ "bits": 32,
+ "bytes_per_vec": 3072,
+ "recall@10": 1.0,
+ "ndcg@10": {
+  "mean": 0.703150462167989,
+  "ci_lo": 0.6600723942686211,
+  "ci_hi": 0.7447415543621227
+ }
+}
