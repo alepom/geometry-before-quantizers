@@ -130,7 +130,9 @@ def test_h3_excludes_pairs_with_an_incomplete_curve():  # review B2/I5
 def test_preregistered_pairs_are_fixed():  # review I1, M4
     pairs = confirm.preregistered_pairs()
     assert len(pairs) == 80 and len(set(pairs)) == 80
-    assert ("esci-us", "e5-base-v2") not in pairs and ("esci-us", "openai-3-large") not in pairs
+    # DEVIATIONS.md, D1: the ESCI pilot used multilingual-e5-base, not e5-base-v2
+    assert ("esci-us", "multilingual-e5-base") not in pairs and ("esci-us", "openai-3-large") not in pairs
+    assert ("esci-us", "e5-base-v2") in pairs
     assert not any(m in ("openai-3-large-1536", "voyage-4", "cohere-embed-v4") for _, m in pairs)
     assert not any(d == "trec-covid" and m in confirm.API_MODELS for d, m in pairs)
     assert not any(d in confirm.EXPLORATORY for d, _ in pairs)

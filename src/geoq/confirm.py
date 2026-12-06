@@ -27,9 +27,11 @@ OPEN_MODELS = ["all-minilm-l6-v2", "all-mpnet-base-v2", "e5-base-v2", "multiling
                "nomic-embed-text-v1.5", "mxbai-embed-large-v1", "snowflake-arctic-embed-m-v2.0", "embeddinggemma-300m",
                "qwen3-embedding-0.6b", "granite-embedding-278m-multilingual"]
 API_MODELS = ["openai-3-small", "openai-3-large", "gemini-embedding-001"]   # not on trec-covid (cost)
-# seen by the pilots: ESCI with e5-base-v2 and openai-3-large-1536; openai-3-large on ESCI holds the same first
-# 1,536 values (Matryoshka), so it is excluded too. openai-3-large-1536 is derived, hence never confirmatory.
-EXCLUDED_PAIRS = {("esci-us", "e5-base-v2"), ("esci-us", "openai-3-large"), ("esci-us", "openai-3-large-1536")}
+# seen by the pilots: ESCI with multilingual-e5-base and openai-3-large-1536 (DEVIATIONS.md, D1: the frozen text said
+# e5-base-v2); openai-3-large on ESCI holds the same first 1,536 values (Matryoshka), so it is excluded too.
+# openai-3-large-1536 is derived, hence never confirmatory.
+EXCLUDED_PAIRS = {("esci-us", "multilingual-e5-base"), ("esci-us", "openai-3-large"),
+                  ("esci-us", "openai-3-large-1536")}
 PASSES = ("quick", "full", "opq")
 SEED, DRAWS = 0, 10_000
 # H4 covers every method with float32 queries; only the symmetric binary quantizes the query too
@@ -53,7 +55,7 @@ def preregistered_pairs() -> list[tuple[str, str]]:
 
 def exploratory_pairs() -> list[tuple[str, str]]:
     """Every model run on the exploratory collections, except the derived one (as in the confirmatory set), plus the
-    ESCI pilot pair run in the harness (the e5-base-v2 pilot ran outside it and has no rows)."""
+    ESCI pilot pair run in the harness (the multilingual-e5-base pilot ran outside it; DEVIATIONS.md, D1)."""
     runs = config.RESULTS / "runs"
     pairs = [(d, p.name) for d in EXPLORATORY for p in sorted((runs / d).glob("*"))
              if p.is_dir() and p.name != "openai-3-large-1536"]

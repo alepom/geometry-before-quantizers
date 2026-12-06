@@ -478,9 +478,10 @@ def main():
     fl = df[df.method == "float32"].copy()
     fl["pct"] = fl.groupby("dataset")["ndcg@10"].rank(pct=True)
     rank = fl.groupby("model")["pct"].mean().sort_values()
-    # tre modelli evidenziati, sempre gli stessi colori: il migliore, e5-base (riferimento dei pilota), il più debole
+    # tre modelli evidenziati, sempre gli stessi colori: il migliore, mE5-base (riferimento dei pilota, DEVIATIONS.md
+    # D1), il più debole
     highlight = [rank.index[-1]]
-    for m in ["e5-base-v2", *rank.index[len(rank) // 2:], *rank.index]:
+    for m in ["multilingual-e5-base", *rank.index[len(rank) // 2:], *rank.index]:
         if m in rank.index and m not in highlight and len(highlight) < 2:
             highlight.append(m)
     highlight += [next(m for m in rank.index if m not in highlight)]
