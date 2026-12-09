@@ -1,0 +1,18 @@
+{
+ "dataset": "arguana",
+ "model": "gemini-embedding-001",
+ "n": 8674,
+ "d": 3072,
+ "n_queries": 1000,
+ "lock_sha256": "4116d988f12b62bd8b1d0404822f37eb7cbcf8f434283e8525216a29a972a48f",
+ "run_id": "float32",
+ "method": "float32",
+ "bits": 32,
+ "bytes_per_vec": 12288,
+ "recall@10": 1.0,
+ "ndcg@10": {
+  "mean": 0.8225336680906629,
+  "ci_lo": 0.8052183035241026,
+  "ci_hi": 0.8391539223925285
+ }
+}

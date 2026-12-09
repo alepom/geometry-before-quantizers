@@ -1,0 +1,18 @@
+{
+ "dataset": "trec-covid",
+ "model": "qwen3-embedding-0.6b",
+ "n": 171332,
+ "d": 1024,
+ "n_queries": 50,
+ "lock_sha256": "f727460c29ed50246def1edde0ff19ac480c67ff3eceea886e09859128b3b16a",
+ "run_id": "float32",
+ "method": "float32",
+ "bits": 32,
+ "bytes_per_vec": 4096,
+ "recall@10": 1.0,
+ "ndcg@10": {
+  "mean": 0.8935238071554523,
+  "ci_lo": 0.8477134224786961,
+  "ci_hi": 0.9349627124856479
+ }
+}

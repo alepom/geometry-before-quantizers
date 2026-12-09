@@ -1,0 +1,18 @@
+{
+ "dataset": "trec-covid",
+ "model": "nomic-embed-text-v1.5",
+ "n": 171332,
+ "d": 768,
+ "n_queries": 50,
+ "lock_sha256": "f727460c29ed50246def1edde0ff19ac480c67ff3eceea886e09859128b3b16a",
+ "run_id": "float32",
+ "method": "float32",
+ "bits": 32,
+ "bytes_per_vec": 3072,
+ "recall@10": 1.0,
+ "ndcg@10": {
+  "mean": 0.8215747298996342,
+  "ci_lo": 0.7796197830392868,
+  "ci_hi": 0.8632538155166968
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "dataset": "scidocs",
+ "model": "all-minilm-l6-v2",
+ "n": 25657,
+ "d": 384,
+ "n_queries": 1000,
+ "lock_sha256": "4116d988f12b62bd8b1d0404822f37eb7cbcf8f434283e8525216a29a972a48f",
+ "run_id": "float32",
+ "method": "float32",
+ "bits": 32,
+ "bytes_per_vec": 1536,
+ "recall@10": 1.0,
+ "ndcg@10": {
+  "mean": 0.21654950446591265,
+  "ci_lo": 0.20187580903279703,
+  "ci_hi": 0.23094006739182568
+ }
+}

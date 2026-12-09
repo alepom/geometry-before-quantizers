@@ -1,0 +1,18 @@
+{
+ "dataset": "scidocs",
+ "model": "gemini-embedding-001",
+ "n": 25657,
+ "d": 3072,
+ "n_queries": 1000,
+ "lock_sha256": "f727460c29ed50246def1edde0ff19ac480c67ff3eceea886e09859128b3b16a",
+ "run_id": "float32",
+ "method": "float32",
+ "bits": 32,
+ "bytes_per_vec": 12288,
+ "recall@10": 1.0,
+ "ndcg@10": {
+  "mean": 0.2507453462322197,
+  "ci_lo": 0.23543984720059685,
+  "ci_hi": 0.26575607921756433
+ }
+}

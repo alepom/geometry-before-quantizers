@@ -1,0 +1,42 @@
+% What a width means: (a) rounding one coordinate to 2^b levels; (b) memory of a 768-dimensional vector and of an
+% index of 100 million of them. Arithmetic, not data.
+\begin{tikzpicture}[font=\scriptsize, >={Stealth[length=4pt]}]
+% ------------------------------------------------------------------ (a) rounding one coordinate
+\node[anchor=west, font=\small\bfseries, text=ink] at (-0.3,2.55) {(a)\;\;$b$ bits $\Rightarrow$ $2^b$ values per coordinate};
+\def\x{0.37}
+\foreach \b/\y in {1/1.75, 2/0.95, 4/0.15}{
+  \pgfmathtruncatemacro{\L}{2^\b}
+  \node[anchor=east, text=ink] at (-0.15,\y) {$b = \b$};
+  \draw[ink3, line width=0.5pt] (0,\y) -- (6,\y);
+  % level centres of a uniform quantizer on [-1, 1], drawn on [0, 6]
+  \foreach \k in {1,...,\L}{
+    \pgfmathsetmacro{\c}{3*((2*\k-1)/\L)}
+    \fill[cA] (\c,\y) circle (1.6pt);}
+  % the true coordinate and its nearest level
+  \pgfmathsetmacro{\t}{3*(\x+1)}
+  \pgfmathsetmacro{\q}{3*((2*floor((\x+1)/2*\L)+1)/\L)}
+  \fill[warm] (\t,\y+0.22) circle (1.8pt);
+  \draw[->, warm, line width=0.6pt] (\t,\y+0.17) to[bend right=25] (\q,\y+0.06);
+}
+\node[anchor=north, text=ink2, align=center, text width=6.2cm] at (3,-0.25)
+  {the coordinate (orange) is stored as the nearest of the $2^b$ values (blue);\\
+   the gap is the error, whose square shrinks about fourfold with each extra bit};
+% ------------------------------------------------------------------ (b) memory
+\begin{scope}[xshift=8.0cm]
+\node[anchor=west, font=\small\bfseries, text=ink] at (-0.3,2.55) {(b)\;\;one vector of 768 dimensions};
+\foreach \lab/\bytes/\idx/\y in {float32/3{,}072/307/2.0, 8 bits/768/77/1.55, 4 bits/384/38/1.1, 2 bits/192/19/0.65,
+                                1 bit/96/9.6/0.2, 0.5 bit/48/4.8/-0.25}{
+  \node[anchor=east, text=ink] at (-0.1,\y) {\lab};
+}
+\foreach \w/\y/\c in {3072/2.0/ink3, 768/1.55/cA, 384/1.1/cA, 192/0.65/cA, 96/0.2/cA, 48/-0.25/cA}{
+  \fill[\c, rounded corners=1pt] (0,\y-0.14) rectangle ({max(\w/3072*5.6,0.05)},\y+0.14);
+}
+\foreach \txt/\y/\xx in {3{,}072\,B \textperiodcentered{} 307\,GB/2.0/5.6, 768\,B \textperiodcentered{} 77\,GB/1.55/1.4,
+                         384\,B \textperiodcentered{} 38\,GB/1.1/0.7, 192\,B \textperiodcentered{} 19\,GB/0.65/0.35,
+                         96\,B \textperiodcentered{} 9.6\,GB/0.2/0.18, 48\,B \textperiodcentered{} 4.8\,GB/-0.25/0.09}{
+  \node[anchor=west, text=ink2] at (\xx+0.08,\y) {\txt};
+}
+\node[anchor=north, text=ink2, align=center, text width=6.2cm] at (2.8,-0.6)
+  {bytes per vector \textperiodcentered{} memory of an index of 100 million documents};
+\end{scope}
+\end{tikzpicture}

@@ -1,0 +1,113 @@
+\section{Derivation of the noise/margin law}
+\label{app:law}
+
+Let $y = (x-\mu)/n_x$ be the unit vector a centered rotation-based quantizer encodes, and $\hat y$ its
+reconstruction, rotated back to the original basis. If every reconstruction point is the centroid of its cell, the
+error is orthogonal to the reconstruction in expectation, $\mathbb{E}[\hat y^\top (y-\hat y)] = 0$, hence
+$\mathbb{E}\lVert\hat y\rVert^2 = 1 - D_b$ with $D_b = \mathbb{E}\lVert y-\hat y\rVert^2$. Regressing $\hat y$ on $y$,
+$\hat y = a\,y + e$ with
+\begin{equation*}
+  a = \mathbb{E}[\hat y^\top y] = \mathbb{E}[\hat y^\top \hat y] + \mathbb{E}[\hat y^\top (y-\hat y)] = 1-D_b, \qquad
+  \mathbb{E}\lVert e\rVert^2 = \mathbb{E}\lVert\hat y\rVert^2 - 2a\,\mathbb{E}[\hat y^\top y] + a^2 = D_b(1-D_b).
+\end{equation*}
+The quantizer returns $\hat s(q,x) = q^\top\mu + n_x\, q^\top \hat y = q^\top\mu + (1-D_b)(s(q,x) - q^\top\mu) +
+n_x\, q^\top e$.
+
+\paragraph{The variance of the noise.} The distribution of $\hat y$ does not change under the rotations and
+reflections that fix $y$. Write $e = (y^\top e)\, y + e_\perp$. The component $e_\perp$ is isotropic in the
+$(d-1)$-dimensional complement of $y$, and it is uncorrelated with $y^\top e$, since a reflection that fixes $y$ can
+reverse $e_\perp$. Let $v_b = \operatorname{Var}(y^\top e) = \mathbb{E}[(y^\top e)^2]$ (its mean is zero by the choice
+of $a$) and $t = q^\top y$. A fixed query then sees
+\begin{equation*}
+  \operatorname{Var}(q^\top e) = t^2 v_b + \frac{\lVert q\rVert^2 - t^2}{d-1}\,\big(\mathbb{E}\lVert e\rVert^2 - v_b\big),
+\end{equation*}
+the first line of Equation~\eqref{eq:noisevar}; its second line drops terms of relative order $1/d$. The variance $v_b$ is the fluctuation of
+$y^\top\hat y$ over the rotation. Isotropic noise would have $v_b = \mathbb{E}\lVert e\rVert^2/d$, that is
+$\eta_b = 1$. Table~\ref{tab:constants} gives $\eta_b$ for TurboQuant's codebook, estimated from 100{,}000 points
+uniform on the sphere: for a Haar rotation the rotated vector $\xi$ is uniform on the sphere and
+$y^\top\hat y = \xi^\top Q(\xi)$, where $Q$ applies TurboQuant's scalar codebook to each coordinate, so no rotation
+matrix is needed. At 1 bit $y^\top\hat y$ is proportional to
+$\sum_i |\xi_i|$, which varies little on the sphere, and the noise along the document is a small fraction of the
+isotropic value. From 2 bits on it is larger than that value and grows with the width: $y^\top e$ weighs the error of
+each coordinate by the coordinate itself, and the cells of the Lloyd--Max codebook, so the errors, are widest where
+the coordinates are largest. The law keeps $\lVert q\rVert^2\,\mathbb{E}\lVert e\rVert^2/d$ for every document. The
+calibrated $\kappa_\mathrm{top}$ absorbs the average of the factor $1 + (\eta_b-1)\cos^2(q, x-\mu)$ over the top 200
+documents; what the law misses near the tenth rank is how far the factor of the documents there departs from that
+average. Section~\ref{sec:descriptive}, analysis~(7), measures both: the average accounts for most of the gap
+between the calibrated and the closed-form constant, and near the tenth rank the factor departs from it by a few
+percent.
+
+\paragraph{The law.} Dividing by $\alpha = 1-D_b$ gives Equation~\eqref{eq:law}, with $\beta_q = q^\top\mu\,(1/\alpha - 1)$ and
+$\kappa_b = D_b(1-D_b)/(1-D_b)^2 = D_b/(1-D_b)$. Table~\ref{tab:constants} gives the constants of TurboQuant's
+codebook. The shrinkage is exact in expectation over the rotation for every fixed vector; the approximation is that
+one rotation is shared by all documents, so that the fluctuations of different documents, of order $1/\sqrt d$, are
+correlated, most of all for documents close to each other. The Gaussian form of the noise is a further
+approximation.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lcccccc}
+\toprule
+$b$ & 1 & 2 & 3 & 4 & 5 & 6 \\
+\midrule
+$D_b$ (TurboQuant, $d = 768$) & \TQDOne & \TQDTwo & \TQDThree & \TQDFour & \TQDFive & \TQDSix \\
+$\kappa_b = D_b/(1-D_b)$ & \TQKappaOne & \TQKappaTwo & \TQKappaThree & \TQKappaFour & \TQKappaFive & \TQKappaSix \\
+$\eta_b$ (noise along $y$, simulated) & \TQRhoOne & \TQRhoTwo & \TQRhoThree & \TQRhoFour & \TQRhoFive & \TQRhoSix \\
+$g(b)$ (Gaussian Lloyd--Max) & \GaussLMOne & \GaussLMTwo & \GaussLMThree & \GaussLMFour & & \\
+\bottomrule
+\end{tabular}
+\caption{Constants of the theory: distortion of TurboQuant's codebook on a unit vector and the noise constant of the
+law, computed by the harness at $d = 768$; the variance of the noise along the document relative to isotropic noise,
+$\eta_b = d\,v_b/\mathbb{E}\lVert e\rVert^2$, simulated on 100{,}000 points at $d = 768$ (added in
+version 2); distortion of the Lloyd--Max quantizer of a unit Gaussian, used by the KLT allocation (shown up to 4 bits; the
+allocation computes it the same way up to 8 bits).}
+\label{tab:constants}
+\end{table}
+
+\section{Pre-freeze review}
+\label{app:review}
+
+Before the freeze, a sub-agent with its own context reviewed the protocol and its code as a referee, without access
+to any confirmatory result. It classed its findings as blocking (B), important (I) or minor (M). All were fixed
+before the freeze, each in the code with a regression test where it applies.
+
+\begin{itemize}
+\item \textbf{B1.} A first draft of H2 had a second part: the range of recall among geometry-aware methods should be
+at most 0.7 of the range among all methods. The range of a subset can never exceed that of the whole set, and under
+pure noise the ratio was already about 0.64, so the rule would usually pass by chance. It was dropped; the ratio is
+descriptive.
+\item \textbf{B2.} The rules did not check completeness: a family without predictions vanished from H4, unfinished
+pairs entered, failures were not reported. Fixed by the completeness checks and the ``not decided'' outcome of H4.
+\item \textbf{I1.} Nothing restricted the analysis to the prespecified models; fixed by the fixed list of pairs.
+\item \textbf{I2.} Results of earlier code were indistinguishable from results of the frozen code; fixed by the stamp,
+the pause of the grid and the hashes of the query samples in the lock.
+\item \textbf{I3.} Tools could expose confirmatory numbers before the analysis; fixed by filtered reads and counts.
+\item \textbf{I4.} H3's estimator was not pinned down (ties, dips of the curve, negative savings, nominal against
+measured bits); fixed by the estimator of Section~\ref{sec:tax}, the rule on cases below the range and the statement
+on nominal bits.
+\item \textbf{I5.} The exploratory evidence came from the quick grid; declared, thresholds not revised.
+\item \textbf{M1.} The first clause of H1 (``model share greater than method share'') held under pure noise; replaced by
+a model share of at least \ThrHOneShare.
+\item \textbf{M2.} The cross-fitting folds of KLT-query depended on which configurations ran before; fixed by seeding
+them with the configuration.
+\item \textbf{M3--M5.} Wording of the predictor, of the derived model and of the query filter.
+\end{itemize}
+
+\noindent A second pass checked the fixes, with synthetic tests of the stamp filter, the estimator and the rules, and
+found nothing blocking. It raised that the stamp proved only that the lock existed, not that the frozen code wrote the
+result (the stamp now hashes the locked files on disk again when each pair's pass of the grid starts); that the table of all results was still
+written at the end of the pipeline (now written only on request, after the analysis); and five smaller points on
+wording, sparse data, tests and committed hashes. All were fixed before the freeze.
+
+\section{Implementation notes}
+\label{app:implementation}
+
+The open models run with sentence-transformers and transformers 5, in float32 except GTE-ModernBERT,
+EmbeddingGemma and Qwen3-Embedding, which run in bfloat16. Three models ship remote code written for
+transformers 4, which the harness patches at load time (restoring a removed attention-mask helper for the Nomic
+architecture, and rebuilding position buffers and rotary caches left uninitialised for the GTE and Arctic
+architectures); their float32 nDCG@10 on SciFact was checked to be in line with the values reported on MTEB.
+Embeddings are normalized to unit length. text-embedding-3-large at 1{,}536 dimensions is obtained by truncating the
+3{,}072-dimensional vectors and renormalizing, as the provider documents for shorter outputs. Exact top-$k$ lists are
+computed once per pair in float32 and cached; every configuration writes a JSON file with its aggregate metrics and
+an archive with its per-query metrics, so that any paired comparison or bootstrap can be recomputed.

@@ -1,0 +1,275 @@
+\section{Method}
+\label{sec:method}
+
+This section states the quantities the study measures and the pieces of theory behind the claims: a noise/margin law
+for the scores of a compressed index (H4), and the price of the geometry in bits per dimension, split into its
+common mode (H2) and its spectrum (H3). None of the quantizers is new; the analysis is.
+
+\subsection{Setting}
+\label{sec:setting}
+
+A collection is a set of document embeddings $\{x_i\}_{i=1}^N \subset \mathbb{R}^d$, a query an embedding
+$q \in \mathbb{R}^d$, and retrieval returns the documents with the largest scores $s(q,x) = q^\top x$. Every vector is
+normalized to unit length, as the models are used in practice, so the score is the cosine similarity. A quantizer
+stores a code for each document and returns an estimate $\hat s(q,x)$ computed from the code and the float32 query
+(\emph{asymmetric} search), except for the symmetric binary baseline, which binarizes the query too. Its budget is
+stated in \emph{nominal} bits per dimension $b$: the bits of the code divided by $d$, excluding per-vector side
+information (TurboQuant stores the norm in 4 bytes, $32/d$ bits per dimension) and parameters shared by the whole
+collection. The bytes actually stored are measured and reported alongside. Figure~\ref{fig:budget} shows what a width means for one coordinate and for
+the memory of an index.
+
+Quality is measured in two ways. \emph{Recall@10} against the exact float32 top 10 isolates what the compression
+loses, needs no relevance judgements and has low variance. \emph{nDCG@10} against the collection's judgements
+measures what a user receives; it is the quantity that matters for the choice of model, and the one H1 is about.
+
+\begin{figure}[t]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/budget.tex}}
+\caption{What a width means. \textbf{(a)}~At $b$ bits per dimension each coordinate of a (rotated) vector can take
+one of $2^b$ values; compression replaces it with the nearest one. \textbf{(b)}~The memory of one vector of 768
+dimensions at each width, and of an index of 100 million of them. Halving the bits halves the memory; what it costs
+in retrieval quality is the subject of this paper. Arithmetic, not data.}
+\label{fig:budget}
+\end{figure}
+
+\subsection{Two parts of the geometry}
+\label{sec:geometry}
+
+Let $\mu = \frac{1}{N}\sum_i x_i$ be the mean document and
+$\Sigma = \frac{1}{N}\sum_i (x_i - \mu)(x_i - \mu)^\top = U \Lambda U^\top$ the centered covariance, with eigenvalues
+$\lambda_1 \geq \dots \geq \lambda_d$ and eigenvectors $u_j$. For unit vectors the energy splits exactly into two
+parts,
+\begin{equation}
+  1 = \lVert\mu\rVert^2 + \operatorname{tr}\Sigma ,
+  \label{eq:energy}
+\end{equation}
+the \emph{common mode} $\lVert\mu\rVert^2$, shared by every document and therefore useless for ranking, and the
+centered energy $\operatorname{tr}\Sigma = \mathbb{E}\lVert x-\mu\rVert^2$, which carries every difference between
+documents. Contextual representations are often strongly anisotropic~\citep{ethayarajh2019contextual,gao2019degeneration},
+sentence embeddings included~\citep{li2020bertflow}, and current sentence-embedding models share a nearly constant
+mean~\citep{meanbias2025}. On the exploratory collections $\lVert\mu\rVert$ ranges from \ExplMuMin{}
+(\ExplMuMinModel) to \ExplMuMax{} (\ExplMuMaxModel): for the most anisotropic model, on average
+\ExplCommonShareMax{} of a vector's energy is common mode. The \emph{spectrum} $\lambda_j$ says how the remaining
+energy is spread over directions; a low effective rank means that a few directions carry most of the differences
+between documents. Both parts are computed from the document vectors alone, without labels and without building an
+index.
+
+\begin{figure}[t]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/concept.tex}}
+\caption{The three ideas of the method. \textbf{(1)}~The common mode: the mean vector $\mu$ is shared by every
+document; centering moves the cloud to the origin (Section~\ref{sec:centering}, H2). \textbf{(2)}~The spectrum: the
+centered cloud is elongated; a transform coder gives bits only to the directions above the water level $\theta$
+(Section~\ref{sec:tax}, H3). \textbf{(3)}~The margins: what remains behaves like noise of size $\sigma_q$, which costs
+recall only where documents crowd the boundary of the top 10 (Section~\ref{sec:law}, H4). Schematic, not data.}
+\label{fig:concept}
+\end{figure}
+
+A quantizer that ignores the geometry, such as a random rotation followed by the same scalar codebook on every
+coordinate, pays for each part in a different way (Figure~\ref{fig:concept}). It spends bits on the common mode,
+which no ranking uses, and it spreads its bits evenly over directions of very different variance. The subsections
+that follow describe what is left after compression and then price each part.
+
+\subsection{The noise/margin law}
+\label{sec:law}
+
+The intuition is simple. A quantizer moves each document a little; for a given query, the score of each document
+moves by a small random amount. The ranking changes only where documents were already close in score, so what a
+given amount of noise costs depends on how crowded the model's ranking is near the cut-off.
+
+To make this precise, consider a quantizer that applies a random orthogonal rotation $\Pi$ and then quantizes each
+coordinate with a codebook that satisfies the centroid condition (each reconstruction point is the mean of its cell,
+as for Lloyd--Max codebooks~\citep{lloyd1982,max1960}). TurboQuant-mse is of this kind~\citep{zandieh2025turboquant}:
+it quantizes a unit vector $y$ in the rotated basis ($y = x/\lVert x\rVert$ as published; $y = (x-\mu)/\lVert x-\mu\rVert$
+when centered, the case analyzed below) with the Lloyd--Max codebook of the marginal
+of a uniform point on the sphere, and stores $\lVert x\rVert$ apart. Let $D_b = \mathbb{E}\lVert \hat y - y\rVert^2$
+be its distortion on a unit vector at $b$ bits per dimension ($D_1 = \TQDOne$, $D_2 = \TQDTwo$, $D_3 = \TQDThree$,
+$D_4 = \TQDFour$ at $d = 768$). The centroid condition makes the error orthogonal to the reconstruction, and a short
+computation (Appendix~\ref{app:law}) gives
+\begin{equation}
+  \hat y = (1-D_b)\, y + e, \qquad \mathbb{E}\lVert e\rVert^2 = D_b(1-D_b),
+  \label{eq:shrink}
+\end{equation}
+so the estimated score is a shrunk copy of the exact one plus a noise term. The shrinkage is the multiplicative bias
+of the MSE variant that \citet{zandieh2025turboquant} point out ($2/\pi$ at one bit, which is $1 - D_1$) and correct in
+their unbiased variant; here it is harmless, because it is the same for every document and does not change the
+ranking. Because the rotation is random, $e$ has no preferred direction apart from $y$: its component along $y$ has
+a variance $v_b$ of its own, and the rest is isotropic in the other $d-1$ directions. With $t = q^\top y$, its
+projection on a fixed query has variance (Appendix~\ref{app:law})
+\begin{equation}
+  \begin{aligned}
+  \operatorname{Var}(q^\top e) &= t^2 v_b + \frac{\lVert q\rVert^2 - t^2}{d-1}\,\big(D_b(1-D_b) - v_b\big) \\
+  &\approx \frac{D_b(1-D_b)}{d}\,\big(\lVert q\rVert^2 + (\eta_b - 1)\, t^2\big),
+  \qquad \eta_b = \frac{d\, v_b}{D_b(1-D_b)} .
+  \end{aligned}
+  \label{eq:noisevar}
+\end{equation}
+Isotropic noise would have $\eta_b = 1$, and every unit document the variance $\lVert q\rVert^2 D_b(1-D_b)/d$. The noise
+of TurboQuant is not isotropic: by simulation at $d = 768$, $\eta_b$ is \TQRhoOne{} at 1 bit, \TQRhoTwo{} at 2 bits
+and \TQRhoFour{} at 4 bits, so the documents that match the query best receive less noise than the others at 1 bit
+and more from 2 bits on. The law drops this dependence on $t$ and gives every document the isotropic variance, scaled
+by its squared centered norm $n_x^2$ as in Equation~\eqref{eq:law} below; the
+calibration below absorbs the average of the factor over the top documents, not its variation among them
+(Section~\ref{sec:descriptive}, analysis~(7), measures both after the fact).
+Dividing by $\alpha = 1-D_b$ and applying the quantizer to the centered vector $x-\mu$, with norm
+$n_x = \lVert x - \mu\rVert$ (the term $q^\top\mu$ is the same for every document and is added back exactly), we
+obtain the law
+\begin{equation}
+  \frac{\hat s(q,x)}{\alpha} = s(q,x) + \beta_q + \varepsilon_{q,x}, \qquad
+  \varepsilon_{q,x} \sim \mathcal{N}\!\left(0,\; \kappa\, \frac{\lVert q\rVert^2 n_x^2}{d}\right),
+  \qquad \kappa_b = \frac{D_b}{1-D_b},
+  \label{eq:law}
+\end{equation}
+where $\beta_q$ is an offset that depends only on the query and $\kappa$ is the noise constant, equal to $\kappa_b$
+for TurboQuant in this derivation ($\kappa_1 = \TQKappaOne$, $\kappa_2 = \TQKappaTwo$, $\kappa_4 = \TQKappaFour$).
+The quantizer enters through that one constant; the model enters through its exact scores and the centered norms of
+its documents.
+
+The law turns into a recall predictor that never searches a compressed index: add the noise of
+Equation~\eqref{eq:law} to the exact float32 scores of every document and count how many of the exact top 10 survive
+in the noisy top 10. A query loses recall when many documents have exact scores within a few noise standard
+deviations $\sigma_q$ of its tenth score, where $\sigma_q = \lVert q\rVert\, \bar n \sqrt{\kappa/d}$ and $\bar n$ is the
+root mean square of $n_x$: the \emph{margins} of the model around the exact top 10 decide what a given amount of noise costs. A
+model whose top 10 stands clear of the following documents tolerates coarse codes; a model whose top 10 sits in a
+dense band of near-ties does not.
+
+\paragraph{Calibration.} The study does not use the closed form to predict. For every configuration and every
+(collection, model) pair, TurboQuant included, it keeps the form of Equation~\eqref{eq:law} and calibrates its two
+constants, the slope $\alpha$ and the noise constant $\kappa$. Only $\kappa$ enters the simulation of recall, as an
+effective noise parameter; but it is measured relative to the slope, so estimating it requires $\alpha$ as well. For quantizers outside the derivation (data-aware codebooks, product quantization, RaBitQ's per-vector
+corrections, scalar and binary codes, and TurboQuant without centering, whose noise would scale with
+$\lVert x\rVert = 1$ rather than $n_x$) the calibrated constant is an empirical fingerprint of the configuration. On
+\PredictQueries{} calibration queries of the collection, we take the scores of each query's exact top 200 and of 200
+random documents, remove each query's mean (the offset $\beta_q$), fit the slope $\alpha$ by least squares over all
+pairs, and set $\kappa$ to the mean of the normalized squared residuals
+$(\hat s - \alpha s)^2 / (\alpha^2 \lVert q\rVert^2 n_x^2/d)$ over the top 200 documents, where the ranking is decided
+($\kappa_\mathrm{top}$; for TurboQuant it also absorbs the average over these documents of the factor
+$1 + (\eta_b-1)\cos^2(q, x-\mu)$ of Equation~\eqref{eq:noisevar}). Recall@10 is then simulated on every query with
+this constant, averaging \PredictDraws{} noise draws, and compared with the measured recall over the same queries,
+calibration queries included. The predictor therefore needs three things: a trained quantizer; its estimated scores
+for 400 documents per calibration query, which means encoding those documents but neither encoding nor searching the
+whole collection (on the smallest collections, though, they are a large part of it); and the exact float32 scores of
+every document for every query evaluated. ``Without compressing'', the name H4 has in the protocol, should be read in
+this sense: what the predictor saves is the exhaustive search of a compressed index. H4 asks whether this predictor, with
+one calibrated constant per configuration and pair, reproduces measured recall@10 within \ThrHFourMAE{} on average and
+\ThrHFourMax{} at worst, for every family; whether the calibrated constant of TurboQuant matches $\kappa_b$ is
+reported descriptively (Sections~\ref{sec:exploratory} and~\ref{sec:descriptive}, analysis~(7)).
+
+\subsection{The common mode and centering}
+\label{sec:centering}
+
+Without centering, a rotation-based quantizer encodes $x$ itself, of norm 1, and spends its noise on the full vector,
+common mode included. With centering it encodes $x - \mu$, whose mean squared norm is
+$\operatorname{tr}\Sigma = 1 - \lVert\mu\rVert^2$ by Equation~\eqref{eq:energy}. If the quantization errors of
+different documents were independent, the noise variance relevant to ranking would fall by the factor
+$1-\lVert\mu\rVert^2$, and since each bit divides the distortion by about four at high rate, centering would be worth
+\begin{equation}
+  \Delta b_\mathrm{cm} \approx \tfrac{1}{2}\log_2 \frac{1}{1-\lVert\mu\rVert^2}
+  \label{eq:commonmode}
+\end{equation}
+bits per dimension: \ExplCmBitsMax{} bit for the most anisotropic model of the exploratory collections and
+\ExplCmBitsMin{} for the least. Three things make this only a first-order account. At one to four bits TurboQuant's
+codebook divides the distortion by \TQRatioMin{} to \TQRatioMax{} per bit, not four, so the formula understates the
+gain at low rate. The errors are not independent: documents close to the shared direction share much of their error,
+which moves their scores together and costs nothing in ranking, and at one bit the signs of nearly parallel vectors
+are quantized almost identically. And what a gain in bits is worth in recall depends on the margins of each model,
+which differ between models. Hypothesis H2 therefore tests only the monotone dependence of the gain on
+$\lVert\mu\rVert$, as a rank correlation over models and collections, and nothing about the values of
+Equation~\eqref{eq:commonmode}. That the norm of the mean vector predicts which sentence-embedding models gain from
+removing it was found for classification by \citet{meanbias2025}; H2 asks the same of quantization.
+
+Centering changes no exact ranking: subtracting the same document mean shifts every inner-product score of a
+given query by the same amount, $q^\top\mu$, which is added back. It costs one inner product per query and one
+stored vector per collection. RaBitQ already
+normalizes each vector relative to a centroid~\citep{gao2024rabitq}, which in a flat index is the mean of the training
+vectors (FAISS computes it at training time); TurboQuant, as published, quantizes the vector as it is.
+
+\subsection{The spectrum, priced in bits}
+\label{sec:tax}
+
+Once the common mode is removed, a random rotation still treats all directions alike: after rotation every
+coordinate has variance $\bar\lambda = \operatorname{tr}\Sigma/d$, whatever the spectrum. A transform coder instead
+rotates into the eigenbasis, $z = U^\top(x-\mu)$, and gives more bits to the coordinates that matter more. What matters
+is the error on the score, $q^\top U(\hat z - z)$; with independent coordinate errors its expectation over queries
+is $\sum_j w_j\, \mathbb{E}(\hat z_j - z_j)^2$ with \emph{query weights} $w_j = \mathbb{E}_q (u_j^\top q)^2$, the
+energy of the queries along each eigenvector. Treating the coordinates as Gaussian, the optimal allocation of a total
+of $bd$ bits is given by reverse water-filling~\citep{cover2006elements}: a common level $\theta$ is chosen, and each
+coordinate receives bits only if its weighted variance is above it,
+\begin{equation}
+  D_\mathrm{rwf}(b) = \sum_j \min(\theta,\, w_j\lambda_j), \qquad
+  \sum_j \tfrac{1}{2}\log_2^{+}\frac{w_j\lambda_j}{\theta} = b\,d,
+  \label{eq:rwf}
+\end{equation}
+with $\log_2^{+} u = \max(0, \log_2 u)$, while the rotation spends the same bits uniformly, with error
+$D_\mathrm{rot}(b) = \big(\sum_j w_j\big)\,\bar\lambda\, 2^{-2b}$. The predicted saving is the number of extra bits per
+dimension the rotation needs, beyond $b$, to reach the error of the transform coder at $b$:
+\begin{equation}
+  \Delta b_\mathrm{pred} = \tfrac{1}{2}\log_2 \frac{D_\mathrm{rot}(b)}{D_\mathrm{rwf}(b)} .
+  \label{eq:saving}
+\end{equation}
+At high rate, when every coordinate receives bits, Equation~\eqref{eq:saving} reduces to the classical coding
+gain~\citep{huang1963block,gersho1992vq,goyal2001transform}, $\Delta b = \tfrac{1}{2}\log_2 G$ with
+$G = \overline{w}\,\bar\lambda / \mathrm{GM}(w\lambda) = \frac{\mathrm{AM}(w)}{\mathrm{GM}(w)} \cdot
+\frac{\mathrm{AM}(\lambda)}{\mathrm{GM}(\lambda)}$, where bars and AM are arithmetic means over the components and GM
+geometric means; for $w \equiv 1$ it is the ratio of the arithmetic to the geometric mean of the eigenvalues. At one or two bits per dimension many coordinates receive no bits, the high-rate
+formula overstates the saving, and the water-filling form is needed. The prediction uses the spectrum of the
+documents and the second moment of the evaluation queries: it is computed before anything is compressed, and it uses
+no labels. Weighting a quantizer's loss by its effect on the scores of likely queries is the idea behind ScaNN's
+anisotropic loss~\citep{guo2020scann} and, for key--value caches, behind query-weighted transform coding~\citep{spendbits2026}.
+
+Both arms of Equation~\eqref{eq:saving} are Gaussian rate--distortion idealizations. Real scalar quantizers lose a
+factor over the bound that grows with the rate (for a Gaussian, the Lloyd--Max distortion is \GapOne, \GapTwo,
+\GapThree{} and \GapFour{} times $2^{-2b}$ at one to four bits), and the two arms work at different rates: the rotation
+at $b + \Delta b$, the transform coder with many components at zero or one bit. On its own, this would make the
+observed saving larger than the predicted one; it is one of the departures that H3's thresholds have to absorb.
+
+\paragraph{The transform coder (KLT).} The measured counterpart of Equation~\eqref{eq:saving} is a plain
+Karhunen--Lo\`eve transform coder, in the line of block quantization~\citep{huang1963block}, transform coding for
+nearest-neighbor search~\citep{brandt2010transform} and the eigenvalue allocation of OPQ~\citep{ge2013opq}. It
+centers, projects on the eigenbasis (estimated on up to 100{,}000 documents), allocates integer bits
+$b_j \in \{0,\dots,8\}$ to the components greedily, minimizing $\sum_j w_j\lambda_j\, g(b_j)$ where $g$ is the
+Lloyd--Max distortion of a unit Gaussian, under the total $\operatorname{round}(bd)$ (so any budget is allowed,
+including $b = 0.5$), and quantizes each component with a one-dimensional Lloyd codebook trained on 20{,}000
+documents. It stores exactly $\lceil \sum_j b_j/8\rceil$ bytes per vector, with no norm. Three weightings are
+compared: $w_j = 1$ (\emph{MSE}, the classical choice), $w_j = \lambda_j + (u_j^\top\mu)^2$ (\emph{doc}, the second
+moment of the documents as a proxy for the queries), and the query weights above (\emph{query}), estimated on queries
+by two-fold cross-fitting, so that no query's own statistics shape the code it is scored with.
+
+\paragraph{Measuring the saving.} The observed saving of a KLT configuration at $b$ bits is $b' - b$, where $b'$ is
+the number of bits centered TurboQuant needs to reach the same recall@10. Centered TurboQuant is measured at one to
+six bits; its recall curve is made monotone with a running maximum over increasing widths, $b'$ is the first measured
+width that reaches KLT's recall, and $\operatorname{logit}(\text{recall})$ is interpolated linearly between that width
+and the previous one. A case is \emph{above the range} if TurboQuant never reaches KLT's recall within six bits, and
+\emph{below} it if TurboQuant at one bit already does better (a negative saving). Since the reference is centered
+TurboQuant, the common mode is out of the comparison, and the spectrum is what Equation~\eqref{eq:saving} prices. The
+observed saving also contains differences that the prediction does not model: KLT's codebooks are trained on the data
+while TurboQuant's is fixed; TurboQuant's exact per-vector norm is free in nominal bits; KLT allocates integer bits;
+the gap of scalar quantization discussed above; and the prediction weights the directions with all evaluation
+queries, while KLT-query is cross-fitted. H3 tests whether the spectrum accounts for the observed saving net of these
+differences, within its thresholds.
+
+\subsection{How much the model matters}
+\label{sec:variance}
+
+For H1 we compare models and quantizers at the same budget. For each collection and each $b \in \{1, 2, 4\}$, the
+nDCG@10 values form a table with one row per model and one column per method family, from a fixed list per width set
+on the exploratory grid and frozen with the protocol (Section~\ref{sec:grid}). The decomposition asks how much of the
+spread of the table is explained by its rows (which model) and how much by its columns (which method): the total
+sum of squares around the grand mean splits into a part due to the row means, a part due to the column means, and a
+remainder (the interaction, since each cell holds a single value). The \emph{model share} is the first part over the
+total. A share near 1 means that, at a given number of bits per dimension, which model one uses matters far more than
+how one compresses it.
+
+Fixed bits per dimension are not fixed memory: with $d$ from \DimMin{} to \DimMax{}, the same width costs up to eight
+times more bytes for one model than for another. H1 is a statement at equal bits per dimension, which is how
+quantizers are compared; a fixed memory budget is analyzed descriptively (Section~\ref{sec:descriptive}). The share
+also rises with the width, as every method approaches float32; it is reported per width as well.
+
+\subsection{Two-stage retrieval}
+\label{sec:twostage}
+
+Compressed codes are often used only to select candidates, which are then rescored with the float32 vectors kept on
+slower storage. We retrieve the top $k$ candidates by compressed score ($k \in \{\RescoreKs\}$), rescore them exactly and
+measure recall@10 and nDCG@10 after rescoring; $k^\ast$ is the smallest $k$ that brings recall@10 to at least 0.99.
+The law of Equation~\eqref{eq:law} predicts the rescored recall in the same way, by keeping the noisy top $k$ and
+re-ranking it by exact score. Two-stage results are descriptive in this study (Section~\ref{sec:notconfirmatory}).

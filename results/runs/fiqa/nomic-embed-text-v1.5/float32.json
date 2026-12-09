@@ -1,0 +1,18 @@
+{
+ "dataset": "fiqa",
+ "model": "nomic-embed-text-v1.5",
+ "n": 57638,
+ "d": 768,
+ "n_queries": 648,
+ "lock_sha256": "f727460c29ed50246def1edde0ff19ac480c67ff3eceea886e09859128b3b16a",
+ "run_id": "float32",
+ "method": "float32",
+ "bits": 32,
+ "bytes_per_vec": 3072,
+ "recall@10": 1.0,
+ "ndcg@10": {
+  "mean": 0.37451315182093875,
+  "ci_lo": 0.3481121866004717,
+  "ci_hi": 0.4025493824799947
+ }
+}

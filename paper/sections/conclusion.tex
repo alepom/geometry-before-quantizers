@@ -1,0 +1,15 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+We asked how much of the quality of a compressed embedding index is decided by the representation rather than by the
+quantizer, and tested four consequences of one hypothesis on five collections held out under a frozen protocol. The
+model mattered more than the compressor (H1, model share \ConfHOneMedianModel{} at the median); the gain of
+centering followed the common mode (H2, $\rho = \ConfHTwoRho$); the saving of a transform coder over a random
+rotation was predicted in bits by the spectrum weighted by the queries (H3, $r = \ConfHThreeR$), with an optimistic
+bias whose cause is open; and the
+noise/margin law predicted recall well on average, for all families but one, but not within its prespecified bound
+on the largest error, almost always at 1 bit per dimension or less, so H4 was not supported. The rule a practitioner can take away is short: choose the model first and the
+quantizer second; center before any rotation; read the price of the spectrum from the covariance before choosing a
+data-oblivious method; and, from a post hoc reading, size an index with the law at 2 bits or more, measuring below that. The harness, the
+protocol, its lock and every result \ReleaseVerb, so that each number here can be regenerated and each claim tested
+again on other data.

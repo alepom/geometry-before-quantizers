@@ -1,0 +1,65 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{What the geometry explains.} Three of the four claims held on data that did not suggest them. The
+differences between quantizers are real but small next to the differences between models (H1), and two measurable
+properties of the representation track two of them: the norm of the common mode tracks how much a rotation-based
+quantizer gains from centering (H2), and the spectrum predicts, in bits and with an optimistic bias, how much a
+transform coder gains over a random rotation (H3). Both are computed from the vectors before any index is built: the
+common mode from the document vectors alone, the price of the spectrum from the document vectors and a sample of
+queries. By hypothesis, what is left after removing them is set by the margins of the model; the law that turns
+margins into recall works well on average and, in a post hoc reading, at 2 bits per dimension or more, where
+\ConfPHFamHighPass{} of its \ConfPHFamHigh{} families stayed within both bounds (\ConfPHFamHighFail{} missed once, by
+\ConfPHFamHighFailMax); at 1 bit or less it does not hold to the precision we asked of it (H4,
+Section~\ref{sec:h4posthoc}).
+
+\paragraph{Practical consequences.} Four rules follow, in order of importance.
+\begin{enumerate}
+\item \emph{Choose the model first, the quantizer second.} At a fixed budget of bytes, a better model compressed
+hard can beat a weaker model compressed lightly or not at all: in \ConfHOneMatched{} pairs some compressed code of
+another model matched the float32 model with at least 8 times fewer bytes (Figures~\ref{fig:teaser}
+and~\ref{fig:memory}; an existence result over the codes we ran, Section~\ref{sec:descriptive}).
+A team that spends its effort comparing quantizers on one model is optimizing the smaller term.
+\item \emph{Center before any rotation-based quantizer.} Centering costs one stored vector and helps most the models
+with the largest common mode; its benefit can be read from $\lVert\mu\rVert$ before compressing anything.
+\item \emph{Price the spectrum before choosing a data-oblivious method.} Reverse water-filling on the covariance of a
+sample of the collection, weighted by a sample of queries (here the evaluation queries, at most \NQueriesMax{} per
+collection), says how many bits per dimension a transform coder would save. If the answer is a fraction of a bit, a
+data-oblivious rotation loses little; if it is around one bit, as in the median case here (\ConfHThreeObs{} bit
+observed), a transform learned on the data is worth its training. The estimate tends to be optimistic, by a median
+of \ConfPHThreeGap{} bit, for reasons this study does not isolate.
+\item \emph{Size the index with the law, then measure at the extremes.} At 2 bits per dimension and more (a post hoc
+reading, with the exception above), the law predicts recall@10 and the number of candidates to rescore without
+searching a compressed index: it needs the trained quantizer, compressed scores for a sample of documents and the
+exact scores of the queries. At 1 bit or less, it is a first estimate, to be checked on the real index.
+\end{enumerate}
+
+\paragraph{RaBitQ and TurboQuant.} Much of the debate between rotation-based quantizers is about guarantees on the
+error of inner products. Our results put it in proportion (the comparisons of this paragraph are descriptive and
+were chosen after the confirmatory run; medians over the held-out pairs). Both methods apply a random rotation, so
+both pay the two prices of the geometry; RaBitQ removes the common mode through its centroid, while TurboQuant, as
+published, does not, and centering alone raised TurboQuant's recall@10 by a median of \ConfDTqcOverTqTwo{} at
+2 bits. Centered, TurboQuant still trailed RaBitQ by \ConfDRabitqOverTqcOne{}, \ConfDRabitqOverTqcTwo{} and
+\ConfDRabitqOverTqcFour{} of recall@10 at 1, 2 and 4 bits; RaBitQ also stores per-vector side information, which
+nominal bits do not count, and this comparison does not separate its share. The transform coder with document
+weights, KLT (doc), which also removes the price of the spectrum, led RaBitQ by \ConfDKltdOverRabitqOne{},
+\ConfDKltdOverRabitqTwo{} and \ConfDKltdOverRabitqFour{} at 1, 2 and 4 bits with no side information at all. These are
+differences of a few points of recall@10. Across the whole list of H1 at 1 bit, which includes uncentered
+TurboQuant and a symmetric binary code, the picture depends on the measure. On recall@10, which counts how many of
+the exact top 10 a code keeps, the span between models compressed by the same method (median
+\ConfDSpreadModelsRecallOne) and between methods applied to the same model (\ConfDSpreadMethodsRecallOne) are
+similar; on nDCG@10, which counts relevance, the first (\ConfDSpreadModelsOne) is far larger than the second
+(\ConfDSpreadMethodsOne). Coarser codes change which documents come back much more than they change how relevant
+those documents are.
+
+\paragraph{What did not hold.} H4 failed on its largest-error condition, at the lowest widths, mostly in
+configurations the exploratory grid did not contain; one family, the \ConfHFourWorstMAEFamily{} code, also missed the
+bound on the mean absolute error (\ConfHFourWorstMAE{} against \ThrHFourMAE). The failure is informative. It locates the limit of a Gaussian-noise account of
+compression: when each coordinate keeps one bit or less, the error of a score is no longer a sum of many small
+independent errors, and the transform coder discards directions instead of blurring them. A law for that regime
+would need the discrete structure of the code, not only its variance. The regime is where the law can break, not
+where it must: on the three exploratory collections, run later with the full grid, the same configurations stayed
+within the bound on the largest error (Section~\ref{sec:descriptive}, analysis~(5)), and what makes a collection break it is open. The prespecified rule asked for a bound on
+the worst configuration, not on the typical one, and we report the outcome as the rule decided it; the post hoc
+reading of Section~\ref{sec:h4posthoc} suggests where the claim, restated with 2 bits as its range, could be tested
+next, on new data.

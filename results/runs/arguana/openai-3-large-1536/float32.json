@@ -1,0 +1,18 @@
+{
+ "dataset": "arguana",
+ "model": "openai-3-large-1536",
+ "n": 8674,
+ "d": 1536,
+ "n_queries": 1000,
+ "lock_sha256": "4116d988f12b62bd8b1d0404822f37eb7cbcf8f434283e8525216a29a972a48f",
+ "run_id": "float32",
+ "method": "float32",
+ "bits": 32,
+ "bytes_per_vec": 6144,
+ "recall@10": 1.0,
+ "ndcg@10": {
+  "mean": 0.5738916120652081,
+  "ci_lo": 0.5522180195705637,
+  "ci_hi": 0.5948307559552071
+ }
+}

@@ -1,0 +1,130 @@
+\section{Confirmatory test}
+\label{sec:confirmatory}
+
+The confirmatory analysis was run once, with the frozen code, after the grid had finished on every prespecified
+pair. Pairs that counted: \ConfPairsUsed{} of \ConfPairsExpected{}; missing: \ConfPairsMissing{}; with a result not
+stamped by the frozen code: \ConfPairsStale{}. Configurations of the grid that raised an error and never succeeded:
+\ConfConfigErrors{}; configurations without a result: \ConfConfigsAbsent{}. Table~\ref{tab:verdicts} gives the
+outcomes: H1 \ConfVerdictHOne{}, H2 \ConfVerdictHTwo{}, H3 \ConfVerdictHThree{} and H4 \ConfVerdictHFour{}. The paragraphs below give the values behind each verdict; in each paragraph, what follows the
+verdict sentence (for example, ``H1 is supported'') is a reading of the numbers, not part of the test.
+
+\begin{figure}[t]
+\centering
+\resizebox{\linewidth}{!}{\input{generated/fig_h1.tex}}
+\caption{H1 on the held-out collections. For each collection and width, the variance of nDCG@10 across the table of
+models $\times$ method families splits into a part explained by which model is used (blue, value printed), a part
+explained by which method compresses it (orange, almost invisible) and their interaction (grey). The rule asks for a
+model share of at least \ThrHOneShare{} in \ThrHOneCells{} of the cells and a median of at least \ThrHOneMedian.}
+\label{fig:h1}
+\end{figure}
+
+\paragraph{H1: the model matters more than the compressor.} The model share of the variance of nDCG@10 was at least
+\ThrHOneShare{} in \ConfHOneShareCells{} of the \ConfHOneCells{} (collection, width) cells (threshold
+\ThrHOneCells), with median \ConfHOneMedianModel{} (threshold \ThrHOneMedian), against a median of
+\ConfHOneMedianMethod{} for the method: H1 is \ConfVerdictHOne{}. Figure~\ref{fig:h1} shows every cell. The median
+model share was \ConfDShareWidthOne{} at 1 bit, \ConfDShareWidthTwo{} at 2 bits and \ConfDShareWidthFour{} at
+4 bits, so the claim is not carried by the 4-bit cells alone, where every method is close to float32: even at 1 bit
+per dimension, where the methods differ most, swapping the model moves nDCG@10 far more than swapping the
+quantizer. The exploratory median was \ExplHOneMedianModel{}; the held-out value is almost the same. The share
+includes the differences between models in float32 quality, which no quantizer touches; measured against each
+model's own float32, the quantizer and its interaction with the model explain most of what compression loses, but
+that loss is small (post hoc; Section~\ref{sec:descriptive}, analysis~(2)). Descriptively,
+in \ConfHOneMatched{} (collection, model) pairs the float32 configuration was matched or beaten by a compressed
+configuration of another model using at least 8 times less memory (Section~\ref{sec:descriptive}). The two other
+descriptive outputs the protocol lists: the model share exceeded the method share in \ConfHOneModelGtMethod{} of
+the cells; and the range of recall@10 among geometry-aware methods was \ConfDispersionRatioOne{} of the range among
+all families at 1 bit and \ConfDispersionRatioTwo{} at 2 bits (\ExplDispersionRatioOne{} and
+\ExplDispersionRatioTwo{} on the exploratory collections), close to the value of about 0.64 that pure noise gives
+(Appendix~\ref{app:review}, B1), so this ratio says little.
+
+\paragraph{H2: the gain of centering grows with the common mode.} Over \ConfHTwoPairs{} pairs and \ConfHTwoModels{}
+models, Spearman $\rho$ between the norm of the mean vector and the gain of centering for TurboQuant at 2 bits was
+\ConfHTwoRho{} (95\% interval over models \ConfHTwoLow--\ConfHTwoHigh): H2 is \ConfVerdictHTwo{}. The gain ranged from
+\ConfDCenterGainMin{} of recall@10 for \ConfDCenterGainMinModel{} ($\lVert\mu\rVert = \ConfDCenterGainMinMu$) to
+\ConfDCenterGainMax{} for \ConfDCenterGainMaxModel{} ($\lVert\mu\rVert = \ConfDCenterGainMaxMu$)
+(Figure~\ref{fig:confirmatory}a). For a model with a large common mode, centering is the cheapest improvement
+available to a rotation-based quantizer: it costs one stored vector per collection.
+
+\paragraph{H3: the price of the spectrum can be computed in bits.} Cases: \ConfHThreeCases{} (excluded for an incomplete TurboQuant
+curve: \ConfHThreeExcluded{}); above the measured range: \ConfHThreeAbove{} (threshold \ThrHThreeAbove); below it:
+\ConfHThreeBelow{} (threshold \ThrHThreeBelow). Over the \ConfHThreeInRange{} cases in range, the observed saving had
+median \ConfHThreeObs{} bit per dimension and the predicted \ConfHThreePred{}, with Pearson $r = \ConfHThreeR$ and mean
+absolute error \ConfHThreeMAE{} bit: H3 is \ConfVerdictHThree{}. The margin is smaller than on the exploratory
+collections (mean absolute error \ExplHThreeMAE{} bit against a threshold of \ThrHThreeMAE), and the error has a sign: reverse
+water-filling predicted more saving than the transform coder delivered (Figure~\ref{fig:confirmatory}b). In
+\ConfPHThreeOverShare{} of the cases the prediction was above the observed saving, by a median of \ConfPHThreeGap{} bit
+per dimension (a post hoc reading): the prediction orders the cases well and overstates the saving. The theory does
+not account for this sign. The gap between scalar quantizers and the rate--distortion bound, on its own, would push
+the observed saving above the predicted one (Section~\ref{sec:tax}), so other departures must outweigh it: the
+Gaussian model of the coordinates, the integer allocation, codebooks trained on the data against TurboQuant's fixed
+one and its exact per-vector norm, and the cross-fitted query weights. The comparison does not isolate any of them,
+and the cause of the overestimate is open. What it means in practice is that, on these collections,
+Equation~\eqref{eq:saving} worked as an upper estimate of the saving.
+
+\paragraph{H4: compressed recall can be predicted without an exhaustive compressed search.} The predictor still needs a trained
+quantizer, compressed scores for a sample of documents of the calibration queries, and the float32 scores of every
+document for every query evaluated (Section~\ref{sec:law}); what it saves is the search of a compressed index over the
+whole collection. The largest mean absolute error of a family was \ConfHFourWorstMAE{} (\ConfHFourWorstMAEFamily) and
+the largest single error \ConfHFourWorstMax{} (\ConfHFourWorstMaxFamily). \ConfHFourFailClause{}; the thresholds
+are \ThrHFourMAE{} on the mean absolute error and \ThrHFourMax{} on the largest. The failing families were
+\ConfHFourFailing{}. Families without predictions: \ConfHFourAbsent{};
+configurations without a prediction: \ConfHFourRowsNoPred{}. H4 is \ConfVerdictHFour{}. Table~\ref{tab:confh4} gives
+every family. Of the \ConfPHFamAll{} families, \ConfPHFamMAEPass{} met the threshold on the mean absolute error, and for most of
+them the law was unbiased to within a point of recall (Figure~\ref{fig:confirmatory}c); the rule failed mainly on the
+largest error, which it bounds for every configuration of every family.
+
+\begin{table}[t]
+\centering\small
+\input{generated/table_conf_h4.tex}
+\caption{Confirmatory test of the law (H4): predicted minus measured recall@10 per family, over every configuration
+with float32 queries on the held-out collections. The rule asks, for every family, a mean absolute error of at most
+\ThrHFourMAE{} and a largest error of at most \ThrHFourMax. $^{b}$Descriptive: the symmetric binary code quantizes the
+query too, which the law does not model.}
+\label{tab:confh4}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\resizebox{\linewidth}{!}{\input{generated/fig_confirmatory.tex}}
+\caption{Confirmatory evidence (held-out collections; color by collection). \textbf{(a)}~H2: gain of centering for
+TurboQuant at 2 bits against the norm of the mean vector, one point per (collection, model) pair. \textbf{(b)}~H3:
+bits per dimension saved by KLT-query over centered TurboQuant, observed against predicted by reverse water-filling,
+one point per case at 1 bit (circles) and 2 bits (squares), cases in range only. \textbf{(c)}~H4: recall@10 predicted
+by the noise/margin law against measured, one point per configuration with float32 queries. Dashed lines: $y = x$.}
+\label{fig:confirmatory}
+\end{figure}
+
+\subsection{Where the law failed (post hoc)}
+\label{sec:h4posthoc}
+
+This subsection was written after seeing the confirmatory outcome and is exploratory. Of the \ConfPHRows{} predictions
+of H4, \ConfPHWithinTwo{} were within 2 points of recall@10 of the measured value and \ConfPHWithinFive{} within 5,
+while \ConfPHOver{} (\ConfPHOverShare) missed by more than the 8 points the rule allows, and \ConfPHOverLowBits{} of them were
+at 1 bit per dimension or less (Figure~\ref{fig:h4bits}). The mean absolute error fell with the width: \ConfPHMAEHalf{} at
+0.5 bits, \ConfPHMAEOne{} at 1 bit, \ConfPHMAETwo{} at 2 bits and \ConfPHMAEFour{} at 4 bits. Restricted to 2 bits
+per dimension and more, \ConfPHFamHighPass{} of the \ConfPHFamHigh{} families with configurations there would have
+met both thresholds; the exception, \ConfPHFamHighFail{}, through a single configuration missed by
+\ConfPHFamHighFailMax.
+
+Two things contribute to the pattern. First, the configurations where the law broke were largely new: \ConfPHOverNew{} of
+the \ConfPHOver{} misses were in configurations absent from the exploratory grid, which had nothing at 0.5 bits, no
+asymmetric binary code and no OPQ, so the thresholds were set on a range that did not contain the hardest cases.
+Newness is not the whole account, though: when the full grid was later run on the exploratory collections, the same
+configurations stayed within the bound on the largest error (Section~\ref{sec:descriptive}, analysis~(5)), so the
+collection matters as well. Second, the law's assumptions are weakest there. At 1 bit or less
+the error of a score is far from Gaussian (a 1-bit code has two possible values per coordinate), and the
+transform coder gives no bits at all to most directions, so that what it loses is a truncation, not noise. Where
+the law missed, it missed on both sides (\ConfPHOverNeg{} underestimates and \ConfPHOverPos{} overestimates, across
+\ConfPHOverModels{} models), so the misses are not a bias that a different constant would remove; \ConfPHOverPosTrec{}
+of the overestimates were on TREC-COVID, whose \NQueriesTrecCovid{} queries make the measured recall itself noisy.
+
+\begin{figure}[t]
+\centering
+\input{generated/fig_h4_bits.tex}
+\caption{Where the law of H4 missed (post hoc, held-out collections). \textbf{(a)}~Absolute error of every prediction
+by width (grey; orange above the rule's largest-error threshold), with the mean per width (black dash) and the two
+thresholds of H4. \textbf{(b)}~The largest error of each family at 1 bit or less (orange) and at 2 bits or more
+(blue); the dashed line is the threshold; ``c.'' stands for centered. The failures are concentrated at the lowest
+widths.}
+\label{fig:h4bits}
+\end{figure}

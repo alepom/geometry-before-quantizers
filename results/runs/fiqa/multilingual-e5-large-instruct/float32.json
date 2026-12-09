@@ -1,0 +1,18 @@
+{
+ "dataset": "fiqa",
+ "model": "multilingual-e5-large-instruct",
+ "n": 57638,
+ "d": 1024,
+ "n_queries": 648,
+ "lock_sha256": "f727460c29ed50246def1edde0ff19ac480c67ff3eceea886e09859128b3b16a",
+ "run_id": "float32",
+ "method": "float32",
+ "bits": 32,
+ "bytes_per_vec": 4096,
+ "recall@10": 1.0,
+ "ndcg@10": {
+  "mean": 0.46172347729343255,
+  "ci_lo": 0.4339161398763356,
+  "ci_hi": 0.4899683922501253
+ }
+}

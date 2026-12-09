@@ -1,0 +1,18 @@
+{
+ "dataset": "scidocs",
+ "model": "granite-embedding-278m-multilingual",
+ "n": 25657,
+ "d": 768,
+ "n_queries": 1000,
+ "lock_sha256": "f727460c29ed50246def1edde0ff19ac480c67ff3eceea886e09859128b3b16a",
+ "run_id": "float32",
+ "method": "float32",
+ "bits": 32,
+ "bytes_per_vec": 3072,
+ "recall@10": 1.0,
+ "ndcg@10": {
+  "mean": 0.17734339534905025,
+  "ci_lo": 0.1637619339727643,
+  "ci_hi": 0.19086237347261373
+ }
+}

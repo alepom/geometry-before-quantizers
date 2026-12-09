@@ -1,0 +1,73 @@
+\section{Limitations}
+\label{sec:limitations}
+
+\paragraph{Bits per dimension, not memory.} H1 compares models at equal bits per dimension. Models of different
+widths then use different memory, up to eight times more for the widest; the comparison at equal memory is
+descriptive. The model share also grows with the width, and at 4 bits, where every method is close to float32, it is
+close to 1 almost by necessity.
+
+\paragraph{The population decides the shares.} The model share of H1 is relative to the models and families
+compared. Adding much weaker models would raise it, and adding much worse quantizers would lower it. We chose models
+that are used in practice, from small sentence encoders to API models, and the families a practitioner would
+consider; the claim is about that population, not about all possible models and quantizers.
+
+\paragraph{Lenient thresholds.} The thresholds were set on the exploratory data with room to spare (for H4 a mean absolute
+error of \ThrHFourMAE{} against exploratory errors of at most \ExplHFourWorstMAE). A held-out test protects the
+claims from having been tailored to the data, but not from having been stated loosely. For this reason we report the
+values next to the verdicts, and a reader can apply stricter thresholds to them. The room was not enough everywhere: H4's
+bound on the largest error failed, mostly (\ConfPHOverNew{} of the \ConfPHOver{} misses) in widths and codes that the
+exploratory grid lacked (Section~\ref{sec:h4posthoc}), and only on the held-out collections: on the exploratory ones, the same widths and
+codes stayed within it (Section~\ref{sec:descriptive}, analysis~(5)).
+
+\paragraph{Flat search only.} Every configuration is searched exhaustively over its codes. Graph and inverted-file
+indexes add their own approximation, which the law does not model; it describes the noise of the scores, not the
+recall of a navigation structure.
+
+\paragraph{One implementation per method, one seed.} RaBitQ is FAISS's implementation, not the authors' library;
+TurboQuant is our implementation of the paper's Algorithm~1; OPQ ran with 10 iterations instead of FAISS's 50, on
+50{,}000 training vectors. Rotations, codebooks and samples use seed 0, and the variation across seeds is not measured.
+
+\paragraph{Nominal bits.} Comparisons at equal bits exclude per-vector side information: TurboQuant's norm costs $32/d$
+bits per dimension (0.08 at $d = 384$, 0.01 at $d = 3{,}072$) and RaBitQ stores per-vector factors. The measured bytes
+are reported alongside, and the transform coder stores none.
+
+\paragraph{Judgements and languages.} BEIR's judgements are sparse, so differences of nDCG@10 between quantizers of
+the same model can fall within their bootstrap intervals; recall against float32 measures what compression loses
+more precisely, which is why H2--H4 use it. TREC-COVID has only \NQueriesTrecCovid{} queries. All collections are in
+English, including for the multilingual models.
+
+\paragraph{Approximations of the theory.} The law treats the error of each score as Gaussian and independent across
+documents. It scales the variance of that error with the squared centered norm of the document and approximates its
+angular dependence by a single calibrated factor, while for TurboQuant the variance also depends on how closely the
+document matches the query (Equation~\eqref{eq:noisevar}). The price of the spectrum treats the coordinates as
+Gaussian and ignores the gap between scalar quantizers and the rate--distortion bound, which grows with the rate.
+Calibrating the constant of each configuration absorbs the average departure (for TurboQuant, most of the gap
+between the calibrated and the closed-form constant) but not its variation among documents, which near the tenth
+rank is a few percent (Section~\ref{sec:descriptive}, analysis~(7)); the symmetric binary code, which
+quantizes the query as well, is outside the law altogether. The observed saving of H3 also contains differences the
+prediction does not model (Section~\ref{sec:tax}), and it fell short of the prediction for reasons the study does not
+isolate (Section~\ref{sec:confirmatory}).
+
+\paragraph{Calibration and evaluation queries overlap.} The constant of the law is calibrated on up to
+\PredictQueries{} queries of the same collection, and measured recall is averaged over all queries, calibration
+queries included; on TREC-COVID they are all of them. H4 therefore tests the form of the law with a constant fitted
+in place, not a prediction for unseen queries; a split between calibration and evaluation queries is reported
+descriptively.
+
+\paragraph{API models.} Three API models are included, and their providers can change them without notice; the
+dates of the calls are recorded. Their providers document Matryoshka-style shorter outputs, not training for
+quantized codes.
+
+\paragraph{The stamp.} The stamp of each result certifies that the locked files on disk matched the lock when that
+pair's pass of the grid started, not which code a running process had loaded; the pipeline was restarted after the
+freeze for this reason.
+
+\paragraph{A freeze without a registry.} The protocol was frozen in the study's own git repository, not deposited
+with a third party such as OSF or Zenodo before the confirmatory run. The tags, the lock and the stamps let a reader
+check that protocol, code and results agree with one another; they cannot show by themselves that the freeze came
+before the confirmatory results, which rests on the author's record. A future protocol should be deposited when it
+is frozen.
+
+\paragraph{Who ran the study.} The study was designed, run and analyzed by an AI coding agent under the direction of
+a single author (see the statement on AI assistance). The frozen protocol, the lock and the pre-freeze review (Appendix~\ref{app:review}) make the
+process checkable; they do not replace replication by others, which the released harness is meant to make easy.

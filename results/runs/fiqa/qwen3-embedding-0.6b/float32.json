@@ -1,0 +1,18 @@
+{
+ "dataset": "fiqa",
+ "model": "qwen3-embedding-0.6b",
+ "n": 57638,
+ "d": 1024,
+ "n_queries": 648,
+ "lock_sha256": "f727460c29ed50246def1edde0ff19ac480c67ff3eceea886e09859128b3b16a",
+ "run_id": "float32",
+ "method": "float32",
+ "bits": 32,
+ "bytes_per_vec": 4096,
+ "recall@10": 1.0,
+ "ndcg@10": {
+  "mean": 0.46661853496378675,
+  "ci_lo": 0.4389530343902762,
+  "ci_hi": 0.4953631525132551
+ }
+}

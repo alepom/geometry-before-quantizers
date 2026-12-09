@@ -1,0 +1,18 @@
+{
+ "dataset": "fiqa",
+ "model": "all-minilm-l6-v2",
+ "n": 57638,
+ "d": 384,
+ "n_queries": 648,
+ "lock_sha256": "f727460c29ed50246def1edde0ff19ac480c67ff3eceea886e09859128b3b16a",
+ "run_id": "float32",
+ "method": "float32",
+ "bits": 32,
+ "bytes_per_vec": 1536,
+ "recall@10": 1.0,
+ "ndcg@10": {
+  "mean": 0.36862291873705383,
+  "ci_lo": 0.3423989327398996,
+  "ci_hi": 0.3974798925928009
+ }
+}

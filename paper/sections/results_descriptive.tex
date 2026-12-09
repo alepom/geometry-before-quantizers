@@ -1,0 +1,136 @@
+\section{Descriptive analyses}
+\label{sec:descriptive}
+
+Everything in this section is outside the decision rules (Section~\ref{sec:notconfirmatory}) and is reported as
+descriptive or exploratory. Unless stated otherwise, it uses the \NConfPairs{} confirmatory pairs.
+
+\paragraph{(1) Memory against quality.} Figure~\ref{fig:memory} draws, for every model on every held-out collection,
+the best nDCG@10 the model reaches within a given memory per vector, from its smallest code to float32. Two things
+stand out. The curves are flat over most of their length: a model loses little until about 1 bit per dimension and
+then drops, so a model's float32 quality is a good guide to its compressed quality. And the curves of different
+models are far apart: in \ConfHOneMatched{} pairs a float32 model was matched or beaten by a compressed code of
+another model using at least 8 times less memory, and for those the saving was a factor of \ConfDMatchedMedianFactor{}
+at the median (from \ConfDMatchedMinFactor{} to \ConfDMatchedMaxFactor). On FiQA, \TeaserMatchModel{} with
+\TeaserMatchFamily{} at \TeaserMatchBits{} bit per dimension (\TeaserMatchBytes{} bytes, nDCG@10 \TeaserMatchNDCG)
+scored above \TeaserFloatModel{} in float32 (\TeaserFloatBytes{} bytes, \TeaserFloatNDCG;
+Figure~\ref{fig:teaser}). The comparison is at equal or better nDCG@10 on the collection's judgements, which are
+sparse: small differences fall within the bootstrap intervals, and the factors should be read as orders of
+magnitude. The count is a result of existence: for each float32 model it asks whether some compressed configuration
+of another model, among those we ran, did as well on the same queries, and the alternative is picked after seeing
+the results. Whether such an alternative can be chosen in advance is a different question, which needs choosing on
+one set of queries and measuring on another.
+
+\paragraph{(2) Once the model is chosen.} The model share of H1 includes the differences in float32 quality between
+models, which no quantizer touches. To ask how much the quantizer matters once the model is fixed, we replaced each
+value of the tables of H1 with the model's loss against its own float32 nDCG@10 and decomposed it in the same way
+(Figure~\ref{fig:h1loss}; a post hoc analysis, added in version 2). The differences between
+methods do not change; what leaves the total is each model's float32 level. Of the variance of the loss, the model
+explained a median share of \ConfPHLossModel{}, the method \ConfPHLossMethod{} and their interaction
+\ConfPHLossInter{} (at 1 bit \ConfPHLossModelOne{}, \ConfPHLossMethodOne{} and \ConfPHLossInterOne{}). Once the model
+is fixed, then, the quantizer matters, and which one is best depends on the model, as H2 and H3 would have it. The
+losses themselves were small: a median of \ConfPHLossMean{} of nDCG@10 per cell, \ConfPHLossMeanOne{} at 1 bit and
+\ConfPHLossMeanFour{} at 4 bits. At 1 bit the methods applied to the same model spanned a median of
+\ConfDSpreadMethodsOne{}, the models compressed by the same method \ConfDSpreadModelsOne{}: at these widths the
+choice of quantizer moves nDCG@10 by an order of magnitude less than the choice of model.
+
+\begin{figure}[t]
+\centering
+\input{generated/fig_memory.tex}
+\caption{Memory against quality on the five held-out collections. Each line is one model: the best nDCG@10 it reaches
+with at most that many bytes per vector, over every configuration of the grid (log scale; white circles: float32).
+Three models are highlighted in every panel; the others are grey.}
+\label{fig:memory}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\resizebox{\linewidth}{!}{\input{generated/fig_h1_loss.tex}}
+\caption{The twin of Figure~\ref{fig:h1} (post hoc). The same cells and method families, with each model's nDCG@10
+replaced by its loss against the model's own float32 nDCG@10: the part of the variance of the loss explained by which
+model is used (blue), by which method (orange) and by their interaction (grey). Right of each bar: the mean loss of
+nDCG@10 over the models and methods of the cell.}
+\label{fig:h1loss}
+\end{figure}
+
+\paragraph{(3) Two-stage retrieval.} If the compressed codes only select candidates that are then rescored in
+float32, the question becomes how many candidates are needed. Table~\ref{tab:kstar} gives $k^\ast$, the smallest $k$
+that brings recall@10 back to 0.99: a median of \ConfDKstarOneBit{} candidates at 1 bit, \ConfDKstarTwoBits{} at
+2 bits and \ConfDKstarFourBits{} at 4 bits, over the families with float32 queries. The law, applied to the noisy top
+$k$ and re-ranked by exact score, predicted the same $k^\ast$ in \ConfDKstarAgree{} of the \ConfDKstarConfigs{}
+configurations where both reached the target; \ConfDKstarNever{} configurations, almost all symmetric binary codes,
+did not reach it even with \ConfDKstarMax{} candidates. In practice, at 2 bits or more, where the law held in a post hoc reading (Section~\ref{sec:h4posthoc}), an index can
+be sized before it is built: the width fixes the memory, the law fixes how many candidates to rescore, and the two together fix the cost of a query.
+
+\begin{table}[t]
+\centering\small
+\input{generated/table_kstar.tex}
+\caption{Two-stage retrieval: candidates $k^\ast$ to rescore in float32 for recall@10 $\geq 0.99$, median over the
+held-out pairs, measured (and predicted by the law). A configuration that never reaches the target counts as above
+the largest $k$. $^{b}$Outside the law: no prediction.}
+\label{tab:kstar}
+\end{table}
+
+\paragraph{(4) Open and API models; training for compression.} In float32 the best model was an API model on
+\ConfDBestFloatApi{} of the five collections (\ConfDBestFloatList). Compression changed the ranking of the models
+little: per collection, Spearman's correlation between a model's float32 nDCG@10 and its best nDCG@10 at 1 bit had
+median \ConfDRankRhoOne{} (lowest \ConfDRankRhoOneMin). Measured as the share of its float32 nDCG@10 that a model keeps with its best configuration at 1 bit per dimension,
+API models kept \ConfDKeepOneApi{} and open models \ConfDKeepOneOpen{} (medians; at 2 bits, \ConfDKeepTwoApi{} and
+\ConfDKeepTwoOpen). The \ConfDTrainedModels{} models whose documentation reports training for shorter or quantized
+outputs (Matryoshka, binary or integer) kept \ConfDKeepOneTrained{} at 1 bit, the other \ConfDUntrainedModels{} models
+\ConfDKeepOneUntrained{}. With the transforms of the grid available, training for compression made little difference
+to what a model keeps.
+
+\paragraph{(5) The exploratory collections with the full grid.} After the freeze, the full grid was also run on
+SciFact, NFCorpus and ArguAna (\ExplFullPairs{} pairs), adding what the quick grid lacked: 0.5 bits, OPQ, the
+asymmetric binary codes and every TurboQuant width. The law and the thresholds of H4 were set on the quick grid of
+these collections, so this run tests the new configurations, not the law on new data. No prediction missed by more
+than 8 points at any width: the largest error was \ExplFullLowMax{} at 1 bit or less (\ExplFullLowRows{} predictions)
+and \ExplFullHighMax{} at 2 bits or more (\ExplFullHighRows). With the post hoc split of
+Section~\ref{sec:h4posthoc}, all \ExplFullHighFams{} families met both thresholds of H4 at 2 bits or more, and
+\ExplFullLowPass{} of \ExplFullLowFams{} at 1 bit or less; the exception, the \ExplFullLowFail{} code, failed only on
+the mean absolute error (\ExplFullLowFailMAE{} against \ThrHFourMAE). On the held-out collections, by contrast,
+\ConfPHOverLowBits{} of the \ConfPHLowRows{} predictions at 1 bit or less missed by more than 8 points, in
+\ConfPHLowOverColls{} collections, and the mean absolute error at those widths was \ConfPHLowMAE{}
+against \ExplFullLowMAE{} here. The configurations that broke the law in Section~\ref{sec:h4posthoc} therefore stayed
+within its bound on the largest error on the collections it was built on, although one family exceeded the bound on
+the mean absolute error there: whether the law holds at 1 bit or less depends on the collection
+as well as on the configuration. The exploratory collections are also the smallest (\ExplFullExplDocsMin{} to
+\ExplFullExplDocsMax{} documents, against \ExplFullConfDocsMin{} to \ExplFullConfDocsMax{} for the held-out ones), but
+three collections cannot separate size from the other ways in which they differ.
+
+\paragraph{(6) Memory and time.} The bytes stored by each configuration, side information included, are in the
+released results (Table~\ref{tab:grid} lists the side information they include); Figure~\ref{fig:memory} uses
+them. Search times were recorded but are
+not compared: every configuration is a flat scan, and the implementations differ (FAISS for RaBitQ, PQ and OPQ, our
+NumPy code for the rest), so the times measure the code more than the method.
+
+\paragraph{(7) The law on unseen queries, and its constant.} H4 calibrates the constant on queries that are also
+scored. On the queries not used for calibration (\ConfDHoldoutConfigs{} configurations; TREC-COVID, where every query
+calibrates, is excluded), the worst family's mean absolute error was \ConfDHoldoutWorstMAE{}
+(\ConfDHoldoutWorstFamily), as over all queries (Table~\ref{tab:confh4}). Two equal aggregates can hide different
+configurations, so we also compared them one by one (a comparison added in version 2): the error on these
+queries and on the calibration queries correlated with $r = \ConfDHoldoutCorr$, differed by a median of
+\ConfDHoldoutDiffMedian{} and by more than 2 points in \ConfDHoldoutDiffTwo{} of the configurations (at most
+\ConfDHoldoutDiffMax); the largest error was \ConfDHoldoutMaxIn{} on the calibration queries and
+\ConfDHoldoutMaxOut{} on the others, and \ConfDHoldoutOverIn{} and \ConfDHoldoutOverOut{} configurations missed by
+more than 8 points. On these collections the calibration shows no sign of fitting its own queries; on TREC-COVID it
+cannot be checked. For centered TurboQuant, the one case with a closed form, the calibrated constant was
+\ConfDKappaRatioOne{}, \ConfDKappaRatioTwo{} and \ConfDKappaRatioFour{} times $\kappa_b$ at 1, 2 and 4 bits (median
+over pairs; 10th to 90th percentile \ConfDKappaRatioLowOne--\ConfDKappaRatioHighOne{},
+\ConfDKappaRatioLowTwo--\ConfDKappaRatioHighTwo{} and \ConfDKappaRatioLowFour--\ConfDKappaRatioHighFour), further
+from 1 than on the exploratory collections (\ExplDKappaRatioOne, \ExplDKappaRatioTwo{} and \ExplDKappaRatioFour): for
+this quantizer the closed form alone sets the constant to within about 20\% at the
+median. The variance of Equation~\eqref{eq:noisevar} accounts for most of the rest (a check added in version 2,
+when that equation was corrected). With the mean of $\cos^2(q, x-\mu)$ over each pair's
+calibration queries and their top 200 documents, the factor $1 + (\eta_b-1)\,\overline{\cos^2}$ predicts
+\ConfKPredOne, \ConfKPredTwo{} and \ConfKPredFour{} times $\kappa_b$ at 1, 2 and 4 bits (medians). Over the
+\ConfKRows{} configurations of centered TurboQuant (\ConfKPairs{} pairs, 1 to 6 bits) it tracked the calibrated
+ratio with a correlation of \ConfKR{} and a slope of \ConfKSlope{}, and the median gap fell from \ConfKDiffClosed{}
+with the closed form alone to \ConfKDiff{} (on the exploratory collections: correlation \ConfKExplR{}, slope
+\ConfKExplSlope). One constant per configuration still averages over documents that the variance treats differently.
+Around the tenth rank (ranks 6 to 15), where recall@10 is decided, the documents are closer to the query: their mean
+$\cos^2$ was \ConfKBand{} times the average of the top 200 (median over pairs). The calibrated constant therefore
+overstates their noise by about \ConfKOverOne{} at 1 bit and understates it by about \ConfKUnderFour{} at 4 bits. At
+1 bit the law's error for this quantizer followed that factor (correlation \ConfKErrCorrOne{} across configurations)
+and was negative at the median (\ConfKErrOne): the law slightly underestimated recall. Calibrating on the documents
+near the tenth rank, or giving each document its own factor, is a refinement that new data would have to test.

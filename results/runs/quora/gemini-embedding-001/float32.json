@@ -1,0 +1,18 @@
+{
+ "dataset": "quora",
+ "model": "gemini-embedding-001",
+ "n": 522931,
+ "d": 3072,
+ "n_queries": 1000,
+ "lock_sha256": "f727460c29ed50246def1edde0ff19ac480c67ff3eceea886e09859128b3b16a",
+ "run_id": "float32",
+ "method": "float32",
+ "bits": 32,
+ "bytes_per_vec": 12288,
+ "recall@10": 1.0,
+ "ndcg@10": {
+  "mean": 0.882257434878203,
+  "ci_lo": 0.867718385650013,
+  "ci_hi": 0.896771312911433
+ }
+}

@@ -1,0 +1,33 @@
+# DOIs to be added on deposit.
+cff-version: 1.2.0
+message: "If you use this software or its results, please cite the paper (preferred citation)."
+title: "geoq: harness, frozen protocol and results of 'Geometry Before Quantizers'"
+type: software
+version: "0.1.0"
+license: MIT
+authors:
+  - family-names: "Pomaro"
+    given-names: "Alessio"
+    affiliation: "Independent Researcher"
+    email: "info@alessiopomaro.it"
+    orcid: "https://orcid.org/0009-0008-6975-996X"
+repository-code: "https://github.com/alepom/geometry-before-quantizers"
+# doi: da inserire (record Zenodo del software)
+keywords:
+  - text embeddings
+  - vector quantization
+  - dense retrieval
+  - anisotropy
+  - transform coding
+  - prespecified protocol
+preferred-citation:
+  type: report
+  title: "Geometry Before Quantizers: A Prespecified Study of What Decides the Quality of Compressed Text Embeddings"
+  authors:
+    - family-names: "Pomaro"
+      given-names: "Alessio"
+      orcid: "https://orcid.org/0009-0008-6975-996X"
+  # year: da inserire alla pubblicazione
+  publisher:
+    name: "Zenodo"
+  # doi: da inserire (record Zenodo del paper)

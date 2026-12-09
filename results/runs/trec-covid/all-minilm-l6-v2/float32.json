@@ -1,0 +1,18 @@
+{
+ "dataset": "trec-covid",
+ "model": "all-minilm-l6-v2",
+ "n": 171332,
+ "d": 384,
+ "n_queries": 50,
+ "lock_sha256": "f727460c29ed50246def1edde0ff19ac480c67ff3eceea886e09859128b3b16a",
+ "run_id": "float32",
+ "method": "float32",
+ "bits": 32,
+ "bytes_per_vec": 1536,
+ "recall@10": 1.0,
+ "ndcg@10": {
+  "mean": 0.47214772577211955,
+  "ci_lo": 0.39424740142883924,
+  "ci_hi": 0.5540321369274072
+ }
+}

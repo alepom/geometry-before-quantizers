@@ -1,6 +1,7 @@
 # studio-embeddings — Geometry before quantizers
 
-Harness sperimentale per il paper sulla compressione degli embedding. La tesi, i contributi e le evidenze dei pilota sono in [PROPOSTA-PAPER.md](PROPOSTA-PAPER.md).
+Harness sperimentale per il paper sulla compressione degli embedding. La tesi, i contributi e i risultati sono nel paper
+([`paper/`](paper/)); il codice dei pilota è in [`pilot/`](pilot/).
 
 > Le differenze tra quantizzatori sono quasi tutte un disallineamento con la geometria della rappresentazione.
 > Una volta tenuta in conto la geometria, la perdita che resta dipende dai margini del modello, e la qualità finale dal modello.
@@ -57,13 +58,13 @@ Come funziona la pipeline:
 - un modello non disponibile (chiave API assente, licenza HF non accettata) viene saltato senza marker: basta rilanciare;
 - marker: `cache/emb/<d>/<m>/.failed` e `results/runs/<d>/<m>/.pass_*`. Cancellandoli, quel passo viene rifatto.
 
-## Protocollo v1 (preregistrazione)
+## Protocollo v1 (prespecificato, congelato in git)
 
 Lo studio ha due parti.
 - **Esplorativa:** SciFact, NFCorpus, ArguAna e i pilota ESCI. Lì sono nate le quattro tesi e le soglie.
 - **Confermativa:** SciDocs, FiQA, TREC-COVID, Quora ed ESCI, su 80 coppie (dataset, modello) fissate in anticipo.
 
-Regole, soglie e popolazioni sono in [protocol-v1.md](protocol-v1.md), congelato in `protocol-v1.lock` con il tag git `protocol-v1`. Ogni modifica successiva va in [DEVIATIONS.md](DEVIATIONS.md).
+Regole, soglie e popolazioni sono in [protocol-v1.md](protocol-v1.md), congelato in `protocol-v1.lock` con il tag git `protocol-v1`. Ogni modifica successiva va in [DEVIATIONS.md](DEVIATIONS.md): finora una, D1 (il modello del pilota ESCI), con il lock ricongelato nel tag `protocol-v1-dev1`.
 
 ```bash
 .venv/bin/python -I scripts/freeze.py protocol-v1 --check   # il codice è ancora quello congelato?
@@ -76,6 +77,23 @@ Finché l'analisi confermativa non è stata eseguita:
 - `geoq.collect` legge solo le collezioni esplorative e non scrive file, a meno di `--all`;
 - `logs/run.log` resta chiuso, perché contiene le metriche di ogni configurazione;
 - ogni risultato porta `lock_sha256`, che certifica il codice congelato (oppure `dirty:…`).
+
+## Paper
+
+Bozza LaTeX in `paper/`, sul modello di tracetrim: nessun numero scritto a mano.
+
+```bash
+.venv/bin/python -I scripts/paper_numbers.py     # paper/generated/numbers.tex, meta.tex, table_*.tex
+.venv/bin/python -I scripts/paper_figures.py     # figura e numeri descrittivi esplorativi (copia nel tag protocol-v1)
+(cd paper && ~/.local/bin/tectonic -X compile main.tex)
+```
+
+- La parte esplorativa legge i risultati congelati nel tag `protocol-v1`, non la copia di lavoro.
+- La parte confermativa legge solo `results/confirm/confirmatory.json`: finché non esiste, i numeri escono come
+  **[pending]**. Dopo l'analisi: `paper_numbers.py`, poi `paper_figures.py --confirmatory`.
+- Le scelte dell'autore (versione, licenze, repository, embedding API, `RELEASED`) stanno in testa a
+  `scripts/paper_numbers.py`; finché un valore manca, nel paper esce **[author to decide]**.
+- `paper/references_check.md`: fonte primaria e stato di verifica di ogni voce della bibliografia.
 
 ## Struttura
 
@@ -92,8 +110,8 @@ Finché l'analisi confermativa non è stata eseguita:
 | `src/geoq/predictor.py` | legge rumore/margine: calibrazione di (α, κ) e recall simulata, anche con rescoring |
 | `src/geoq/run.py` | runner riprendibile; un JSON e un NPZ (metriche per query) per configurazione |
 | `src/geoq/analysis.py` | analisi descrittiva delle quattro tesi (varianza modello/metodo, dominanza, centratura, tassa in bit, predittore, k*); tabelle, figure e `summary.md` in `results/analysis/` |
-| `src/geoq/confirm.py` | regole di decisione del protocollo v1 sulle coppie preregistrate, con controlli di completezza e provenienza; esito in `results/confirm/` |
-| `protocol-v1.md`, `.lock`, `DEVIATIONS.md` | protocollo preregistrato, impronte SHA256 dei file congelati, deviazioni |
+| `src/geoq/confirm.py` | regole di decisione del protocollo v1 sulle coppie prespecificate, con controlli di completezza e provenienza; esito in `results/confirm/` |
+| `protocol-v1.md`, `.lock`, `DEVIATIONS.md` | protocollo prespecificato, impronte SHA256 dei file congelati, deviazioni |
 | `explainer/` | pagina divulgativa (`index.html` più `data.json` da `scripts/explainer_data.py`), pubblicata come artifact |
 | `pilot/` | i tre pilota iniziali su ESCI (codice autonomo, venv di search-tech-2026) |
 

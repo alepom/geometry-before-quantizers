@@ -1,0 +1,27 @@
+The harness (\texttt{geoq}), the frozen protocol with its lock and deviations (\texttt{protocol-v1.md},
+\texttt{protocol-v1.lock}, \texttt{DEVIATIONS.md}), the aggregate and per-query results, and the scripts that
+generate every number, table and figure of this paper (\texttt{scripts/paper\_numbers.py},
+\texttt{scripts/paper\_figures.py}, and \texttt{scripts/kappa\_cosine.py} for the post hoc cosines of
+Section~\ref{sec:descriptive}) \ReleaseVerb{} at \RepositoryURL{}, under \CodeLicence{} (the file
+\texttt{LICENSES.md} maps each part to its license and lists the third-party material that is not redistributed),
+and archived on Zenodo (DOI \SoftwareDOI). The git tag \texttt{protocol-v1} (commit \texttt{\FreezeCommit},
+\FreezeDate) marks the freeze and \texttt{\DevTag} (commit \texttt{\DevCommit}, \DevDate) the lock written again
+after the declared deviation; the repository keeps the full history with both tags. The freeze was recorded in this
+git repository and was not deposited with a third party before the confirmatory run: the tags, the lock and its
+digest stamped in every result file show that protocol, code and results agree, not when the freeze happened
+(Section~\ref{sec:limitations}). The decision file of the confirmatory analysis,
+\texttt{results/confirm/confirmatory.json}, has SHA256 \texttt{\ConfJsonDigestShort\dots}, against which the archived
+copy can be checked; the exploratory evidence of Section~\ref{sec:exploratory} is read from the copy committed with
+the freeze, and \texttt{python scripts/freeze.py protocol-v1 -{}-check} verifies that the code is the frozen one.
+The collections are not redistributed: BEIR and the Shopping Queries Dataset are available from their sources, and
+the hashes of the corpora and query samples used are in the lock. Embeddings of the open models can be recomputed
+with the harness.
+
+For the API models the released results hold, for every configuration, the measured metrics (aggregate and per
+query), the calibrated constants and the predictions of the law (also per query), and, for every pair, the geometry
+statistics (the norm of the mean vector, the spectrum and the bits it prices). From them a reader can re-apply every
+rule of H1--H4 and redo every analysis of Sections~\ref{sec:exploratory} to~\ref{sec:descriptive} for the API models
+as for the open ones, except the cosines of analysis~(7). What needs the embeddings is computing those inputs again:
+the geometry, the calibration and simulation of the law, the cosines, and any compressed search. The embeddings of
+the API models are \APIEmbeddingsRelease; otherwise they can be requested again from the providers, whose models may
+have changed since the recorded dates of the calls.

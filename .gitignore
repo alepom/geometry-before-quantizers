@@ -7,3 +7,15 @@ data/
 cache/
 logs/
 # risultati aggregati e per query restano versionabili (piccoli)
+# pacchetti per Zenodo (scripts/release.py)
+release/
+# revisioni ricevute e metadati di Windows: non vanno nel repository pubblico
+Revisione_*.docx
+*:Zone.Identifier
+# note interne e bozze: restano sul disco, non vanno nel repository pubblico
+PROPOSTA-PAPER.md
+publication/
+paper/*.pdf
+paper/*.log
+paper/*.blg
+paper/*.aux

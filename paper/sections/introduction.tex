@@ -1,0 +1,104 @@
+\section{Introduction}
+\label{sec:intro}
+
+Dense retrieval represents every document by a vector and answers a query with the documents whose vectors are
+closest to the query's. At float32 a vector of 1{,}024 dimensions takes 4~KB, and a collection of a hundred million
+documents about 410~GB, so production indexes compress their vectors: scalar codes of 8 or 4 bits, binary codes, product
+quantization~\citep{jegou2011pq,ge2013opq}, and, recently, quantizers that apply a random rotation and come with
+guarantees on the error of the estimated inner products, such as RaBitQ~\citep{gao2024rabitq,gao2025extrabitq} and
+TurboQuant~\citep{zandieh2025turboquant}. Which quantizer is best is debated~\citep{revisiting2026,eden2026turboquant}.
+That debate is about the quantizers; this paper is about the representation they are given.
+
+\begin{figure}[t]
+\centering
+\input{generated/fig_teaser.tex}
+\caption{The question of this paper in one picture (FiQA, held-out). Each line is one embedding model: the best
+nDCG@10 it reaches within a given memory per vector, from its smallest compressed code to float32 (white circles).
+\TeaserMatchModel{} compressed to \TeaserMatchBits{} bit per dimension (\TeaserMatchBytes{} bytes per document
+vector) scores above \TeaserFloatModel{} uncompressed (\TeaserFloatBytes{} bytes): which model is compressed can matter
+more than how.}
+\label{fig:teaser}
+\end{figure}
+
+The same quantizer can behave very differently on two models. On our exploratory collections, centering the vectors
+before TurboQuant raised recall@10 at 2 bits per dimension by \ExplDCenterGainMax{} for one model
+(\ExplDCenterGainMaxModel) and by \ExplDCenterGainMin{} for another (\ExplDCenterGainMinModel). We hypothesize that
+much of the difference between quantizers is a mismatch with two properties of the representation, which can be
+measured from the vectors alone. The first is its \emph{common mode}: the mean of the document vectors, which every
+document shares; subtracting it shifts every inner-product score of a query by the same amount, so it spends bits
+without helping any ranking. The second is its \emph{spectrum}: the remaining variance is spread
+unevenly over directions, so that bits spent evenly, as a random rotation spends them, are wasted on directions that
+barely vary. Both can be priced in bits per dimension before anything is compressed, and both can be removed: the
+first by centering, the second by a \emph{transform coder}, which rotates the vectors into their principal directions
+and gives more bits where the variance is larger. What remains should depend on the \emph{margins} of the model, how
+far its top-ranked documents stand from the next ones, and the choice of model should matter more than the choice of
+quantizer.
+
+``Much of the difference'' has no single measure, so we do not test the hypothesis as a whole. We test four of its
+consequences:
+
+\begin{enumerate}
+\item[\textbf{H1}] \textbf{The model matters more than the compressor.} At the same bits per dimension, the choice of
+model explains most of the variation in retrieval quality, the choice of quantizer a small part.
+\item[\textbf{H2}] \textbf{The gain of centering grows with the common mode.} What centering gains for a random
+rotation grows with the anisotropy of the model, the norm of its mean vector.
+\item[\textbf{H3}] \textbf{The price of the spectrum can be computed in bits.} The bits per dimension that a transform
+coder saves over a centered random rotation are predicted by reverse water-filling on the covariance of the
+documents, weighted by the queries: the classical rule that gives bits only to the directions whose variance is above
+a common level.
+\item[\textbf{H4}] \textbf{Compressed recall can be predicted without an exhaustive compressed search.} A noise/margin law with one
+noise constant per configuration, calibrated on a sample of queries of each collection and model, predicts recall@10
+relative to float32 without searching a compressed index.
+\end{enumerate}
+
+These claims were not written in advance: they came out of two pilots and of an exploratory pass over three
+collections, which also fixed the thresholds that decide them. To test them on data that did not suggest them, we
+froze a protocol before computing any result on the pairs that test them, on five held-out collections (on one of
+them, ESCI, only the two pilot models had been run, and their pairs are excluded), with a fixed list of \NConfPairs{}
+(collection, model) pairs, the decision rules, and the code that applies them, all hashed in a lock that every result
+file carries as a stamp (Section~\ref{sec:prereg}). The analysis runs once.
+
+\paragraph{Contributions.}
+\begin{itemize}
+\item A \emph{noise/margin law} for the scores of a compressed index (Section~\ref{sec:law}). For an MSE-optimal
+rotation-based quantizer the compressed score is a shrunk exact score plus noise, with a shrinkage that is the
+multiplicative bias \citet{zandieh2025turboquant} note for TurboQuant's MSE variant and a noise whose isotropic
+variance follows in closed form (its dependence on the direction of the document is simulated). We turn this into a
+predictor of recall, alone and after rescoring, from the model's exact scores and one calibrated constant per
+configuration and pair, and test it on every family of quantizers with float32 queries.
+\item A \emph{price of the geometry in bits} (Sections~\ref{sec:centering} and~\ref{sec:tax}): a first-order account
+of the common mode, removed by centering, and an application of reverse water-filling with the weights of the
+queries, the low-rate form of the classical coding gain, to the spectrum of text embeddings.
+\item A measurement of \NGridConfigs{} compression configurations on \NModels{} embedding models and \NCollections{}
+collections, with the variance of retrieval quality decomposed into model and method (Section~\ref{sec:variance}).
+\item A prespecified test of the four claims on held-out collections, with completeness and provenance checks built
+into the analysis, and an open harness that regenerates every number of this paper.
+\end{itemize}
+
+None of the quantizers is new. The transform coder we use as the geometry-aware reference is classical transform
+coding~\citep{huang1963block,brandt2010transform} with the eigenvalue allocation of OPQ~\citep{ge2013opq} in mind; that
+the mean vector matters for sentence embeddings is known~\citep{mu2018allbutthetop,meanbias2025}. The contribution is
+the analysis of what this geometry costs a quantizer, and its prespecified test.
+
+\paragraph{Results in brief.} On the exploratory collections, where the thresholds were set, the four rules gave
+H1 \ExplVerdictHOne{}, H2 \ExplVerdictHTwo{}, H3 \ExplVerdictHThree{} and H4 \ExplVerdictHFour{}: the model accounted
+for a median share of \ExplHOneMedianModel{} of the variance of nDCG@10 at fixed bits and the method for
+\ExplHOneMedianMethod{}; the gain of centering followed the norm of the mean vector with Spearman
+$\rho = \ExplHTwoRho$; the bits saved by the transform coder were predicted with $r = \ExplHThreeR$ and a mean absolute error of
+\ExplHThreeMAE{} bit per dimension; and the law predicted recall@10 with a mean absolute error of at most \ExplHFourWorstMAE{}
+for every family of the reduced exploratory grid. On the held-out collections, H1 was \ConfVerdictHOne{}, H2
+\ConfVerdictHTwo{}, H3 \ConfVerdictHThree{} and H4 \ConfVerdictHFour{} (Section~\ref{sec:confirmatory}).
+Three of the four claims therefore held on data that did not suggest them, and one did not: the law
+predicted recall within a point or two in most configurations, but missed by more than the bound the protocol set in
+\ConfPHOver{} of \ConfPHRows{} predictions (a post hoc count), almost all at 1 bit per dimension or less, and one
+family also missed the bound on the mean absolute error. The practical rule is to choose the model
+first and the quantizer second (Figure~\ref{fig:teaser}), to center before any rotation, to read the price of the
+spectrum from the covariance before choosing a data-oblivious method, and, from a post hoc reading, to use the law for
+sizing an index at 2 bits per dimension or more, where \ConfPHFamHighPass{} of its \ConfPHFamHigh{} families stayed
+within both bounds.
+
+The rest of the paper reviews related work (Section~\ref{sec:related}), states the method
+(Section~\ref{sec:method}) and the design (Section~\ref{sec:design}), reports the exploratory evidence
+(Section~\ref{sec:exploratory}), the confirmatory test (Section~\ref{sec:confirmatory}) and descriptive analyses
+(Section~\ref{sec:descriptive}), and discusses what follows and what does not
+(Sections~\ref{sec:discussion}--\ref{sec:conclusion}).

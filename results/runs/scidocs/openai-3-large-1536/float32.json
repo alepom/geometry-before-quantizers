@@ -1,0 +1,18 @@
+{
+ "dataset": "scidocs",
+ "model": "openai-3-large-1536",
+ "n": 25657,
+ "d": 1536,
+ "n_queries": 1000,
+ "lock_sha256": "f727460c29ed50246def1edde0ff19ac480c67ff3eceea886e09859128b3b16a",
+ "run_id": "float32",
+ "method": "float32",
+ "bits": 32,
+ "bytes_per_vec": 6144,
+ "recall@10": 1.0,
+ "ndcg@10": {
+  "mean": 0.2291198362486706,
+  "ci_lo": 0.21495097742148356,
+  "ci_hi": 0.24344978321999589
+ }
+}

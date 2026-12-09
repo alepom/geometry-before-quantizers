@@ -1,0 +1,18 @@
+{
+ "dataset": "nfcorpus",
+ "model": "openai-3-large",
+ "n": 3633,
+ "d": 3072,
+ "n_queries": 323,
+ "lock_sha256": "4116d988f12b62bd8b1d0404822f37eb7cbcf8f434283e8525216a29a972a48f",
+ "run_id": "float32",
+ "method": "float32",
+ "bits": 32,
+ "bytes_per_vec": 12288,
+ "recall@10": 1.0,
+ "ndcg@10": {
+  "mean": 0.42204604652055583,
+  "ci_lo": 0.38592227080565705,
+  "ci_hi": 0.45843513081616855
+ }
+}

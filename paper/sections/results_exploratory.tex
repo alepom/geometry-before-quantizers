@@ -1,0 +1,78 @@
+\section{Exploratory evidence}
+\label{sec:exploratory}
+
+This section reports the data the claims came from: the reduced (``quick'') grid on SciFact, NFCorpus and ArguAna, as
+it stood at the freeze. The rule outcomes are read from the copy of the exploratory analysis committed with the
+protocol, and the figure and the descriptive numbers from the results committed with it; the rest of the exploratory
+grid, computed after the freeze, is reported separately (Section~\ref{sec:descriptive}). Since the thresholds were
+chosen on these data, the four rules hold here by construction. This section is not evidence for the claims: it shows
+where they came from and how far from the thresholds the exploratory values were.
+
+The rules were applied as frozen, with three differences forced by the quick grid: only its pass was required, no
+stamp was required (the results predate the lock), and the requirements of six TurboQuant widths (H3) and of all
+\NFloatFamilies{} families (H4) were relaxed. The quick grid had TurboQuant at 1, 2 and 4 bits only, KLT at 1, 2 and 4
+bits, PQ at 2 bits, the centered symmetric binary as its only binary code, and no OPQ; the thresholds were not
+revised for what it lacked. The exploratory set also includes the ESCI pilot pair run in the harness
+(text-embedding-3-large at 1{,}536 dimensions); the other pilot, with multilingual-e5-base, ran outside it. At the freeze, \ExplPairsUsed{} of the \ExplPairsExpected{} pairs had finished the quick pass; the other
+\ExplPairsMissing{} (\ExplMissingList) enter no rule. Table~\ref{tab:verdicts} gives the outcomes, next to the
+confirmatory ones, and Figure~\ref{fig:exploratory} shows the data behind H2, H3 and H4.
+
+\begin{table}[t]
+\centering\small
+\input{generated/table_verdicts.tex}
+\caption{Outcomes of the four decision rules on the exploratory collections (where the thresholds were set) and on
+the held-out confirmatory collections.}
+\label{tab:verdicts}
+\end{table}
+
+\paragraph{H1.} The model share of the variance of nDCG@10 was at least \ThrHOneShare{} in \ExplHOneShareCells{} of
+the \ExplHOneCells{} (collection, width) cells; its median was \ExplHOneMedianModel{}, against \ExplHOneMedianMethod{}
+for the method. By width, the median model share was \ExplDShareWidthOne{} at 1 bit, \ExplDShareWidthTwo{} at 2 bits
+and \ExplDShareWidthFour{} at 4 bits, where every method is close to float32: the claim carries information mainly at
+low widths. Descriptively, in \ExplHOneMatched{} (collection, model) pairs the float32 configuration was matched or
+beaten by a compressed configuration of another model using at least 8 times less memory.
+
+\paragraph{H2.} Over \ExplHTwoPairs{} pairs and \ExplHTwoModels{} models, the gain of centering for TurboQuant at
+2 bits followed the norm of the mean vector with Spearman $\rho = \ExplHTwoRho$ (95\% interval over models
+\ExplHTwoLow--\ExplHTwoHigh), from \ExplDCenterGainMin{} for \ExplDCenterGainMinModel{}
+($\lVert\mu\rVert = \ExplDCenterGainMinMu$) to \ExplDCenterGainMax{} for \ExplDCenterGainMaxModel{}
+($\lVert\mu\rVert = \ExplDCenterGainMaxMu$).
+
+\paragraph{H3.} Of \ExplHThreeCases{} KLT-query cases at 1 and 2 bits, \ExplHThreeAbove{} were above the measured range
+(in the quick grid, centered TurboQuant was measured only up to 4 bits) and \ExplHThreeBelow{} below it. Over the
+\ExplHThreeInRange{} cases in range, the observed saving had median \ExplHThreeObs{} bit per dimension and the
+predicted \ExplHThreePred{}, with Pearson $r = \ExplHThreeR$ and mean absolute error \ExplHThreeMAE{} bit. With
+TurboQuant measured only at 1, 2 and 4 bits, the observed savings were interpolated across the gap between 2 and
+4 bits; the confirmatory grid measures every width from 1 to 6.
+
+\paragraph{H4.} For every family of the quick grid, the law predicted recall@10 with a mean absolute error of at most
+\ExplHFourWorstMAE{} (\ExplHFourWorstMAEFamily) and a maximum error of at most \ExplHFourWorstMax{}
+(\ExplHFourWorstMaxFamily); Table~\ref{tab:explh4} gives the families. The symmetric binary code, which quantizes the
+query and is outside the law, was missed by a mean absolute error of \ExplHFourSymMAE{}. Since the constant is
+calibrated on queries that are also scored, the same comparison restricted to the queries not used for calibration
+is a check of the predictor on unseen queries: over \ExplDHoldoutConfigs{} configurations, the worst family's mean
+absolute error was \ExplDHoldoutWorstMAE{} (\ExplDHoldoutWorstFamily). For centered TurboQuant, the
+one case where the constant has a closed form, the calibrated constant was \ExplDKappaRatioOne{},
+\ExplDKappaRatioTwo{} and \ExplDKappaRatioFour{} times $\kappa_b$ at 1, 2 and 4 bits (median over pairs; 10th to 90th
+percentile \ExplDKappaRatioLowOne--\ExplDKappaRatioHighOne{}, \ExplDKappaRatioLowTwo--\ExplDKappaRatioHighTwo{} and
+\ExplDKappaRatioLowFour--\ExplDKappaRatioHighFour): the calibration stayed close to the closed form of
+Equation~\eqref{eq:law}.
+
+\begin{table}[t]
+\centering\small
+\input{generated/table_expl_h4.tex}
+\caption{Exploratory test of the law (H4): predicted minus measured recall@10 per family, over the configurations of
+the quick grid. $^{b}$Descriptive: the symmetric binary code quantizes the query too, which the law does not model.}
+\label{tab:explh4}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\resizebox{\linewidth}{!}{\input{generated/fig_exploratory.tex}}
+\caption{Exploratory evidence (quick grid at the freeze; color by collection). \textbf{(a)}~H2: gain of centering for
+TurboQuant at 2 bits against the norm of the mean vector, one point per (collection, model) pair. \textbf{(b)}~H3:
+bits per dimension saved by KLT-query over centered TurboQuant, observed against predicted by reverse water-filling,
+one point per case at 1 bit (circles) and 2 bits (squares), cases in range only. \textbf{(c)}~H4: recall@10 predicted
+by the noise/margin law against measured, one point per configuration with float32 queries. Dashed lines: $y = x$.}
+\label{fig:exploratory}
+\end{figure}

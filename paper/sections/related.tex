@@ -1,0 +1,83 @@
+\section{Related work}
+\label{sec:related}
+
+\paragraph{Quantization for nearest-neighbor search.} Product quantization splits vectors into sub-spaces and
+quantizes each with its own codebook~\citep{jegou2011pq}; OPQ learns a rotation first, and its non-parametric
+solution allocates the eigenvalues of the covariance evenly across sub-spaces~\citep{ge2013opq}. Transform coding,
+a rotation into the principal axes followed by scalar quantization with bits allocated by variance, is the classical
+answer to correlated sources~\citep{huang1963block,goyal2001transform} and was applied to nearest-neighbor search by
+\citet{brandt2010transform}. FAISS~\citep{douze2024faiss} implements these methods together with scalar codes. For
+text embeddings, binary and 8-bit scalar codes with float32 rescoring of the candidates are a common
+recipe~\citep{yamada2021bpr,shakir2024quantization}. ScaNN weights the quantization error by its effect on the inner
+products with likely queries, penalizing the error parallel to each vector more~\citep{guo2020scann}. Over 33 dense models, HAKARI-Bench measures average losses of
+6.5 nDCG@10 points for binary codes and 1.95 for int8, which rescoring the top 100 reduces to 0.93 and
+0.09~\citep{hakari2026}. Our transform coder (KLT) is the classical method; we use it as the geometry-aware reference
+against which the price of the spectrum is measured, not as a contribution.
+
+\paragraph{Rotation-based quantizers.} RaBitQ normalizes each vector relative to a centroid, applies a random rotation
+and stores one bit per dimension, with an unbiased estimator of the inner product and a bound on its
+error~\citep{gao2024rabitq}; its extension reaches several bits per dimension~\citep{gao2025extrabitq}. TurboQuant
+applies a random rotation and the Lloyd--Max codebook of the marginal of a point on the sphere, with a distortion its
+authors show to be within a factor of about 2.7 of the information-theoretic lower bound for any input
+vector~\citep{zandieh2025turboquant}.
+Both are data-oblivious (RaBitQ apart from its centroid): their guarantees hold for any input, which is their strength, and
+the reason they cannot exploit the structure of a given representation. Whether TurboQuant improves on RaBitQ is
+disputed: a comparison by the authors of RaBitQ finds it worse in most of the settings they test~\citep{revisiting2026},
+and a note by the authors of EDEN argues that TurboQuant's MSE variant is a special case of EDEN with a fixed
+scale~\citep{eden2026turboquant}. We do not take a side in that comparison: we ask how much of the difference between
+any two such methods is set by the representation they are given.
+
+\paragraph{The geometry of text embeddings.} Contextual representations are anisotropic: they occupy a narrow cone
+around a common direction~\citep{ethayarajh2019contextual,gao2019degeneration}. Removing the mean and a few dominant
+directions improves word and sentence representations~\citep{mu2018allbutthetop}, as do normalizing flows and
+whitening~\citep{li2020bertflow,su2021whitening}; a few ``rogue'' dimensions can dominate similarity
+measures~\citep{timkey2021rogue}. \citet{meanbias2025} show that sentence embeddings share a nearly constant mean, that
+removing its direction improves classification on most of 38 models, and that $\lVert\mu\rVert$ predicts which models
+gain most. These works study the geometry for the quality of similarity; we study what it costs a quantizer, in bits.
+The closest work is \citet{binaryhetero2026}, which ties the quality of binary codes of contrastive embeddings to their
+covariance and to the heterogeneity of their coordinates, including whether a random rotation helps or hurts. It
+covers binary codes; we take the same view across scalar, product, binary and rotation-based quantizers at one to six
+bits, separate the common mode from the spectrum, price each in bits, and add a per-query law for the scores.
+
+\paragraph{Predicting the effect of compression.} \citet{herman2026closedforms} predicts the recall of PQ, IVF, HNSW
+and multi-vector encodings from label-free statistics of the embeddings, with closed forms and simulated ``synthetic
+twins'' of the corpus, on 17 dense encoders; scalar and binary quantization are explicitly outside that analysis.
+\citet{zhou2026bitaware} fit scaling laws that tell, at a fixed memory budget, whether to spend it on more dimensions
+or more precision, test scalar, binary, PCA, whitening, random rotation, PQ and OPQ, and find that effective rank
+correlates with the loss at four bits; they use uniform bits per coordinate and no rotation-based quantizer with
+guarantees. In theory, \citet{topk2026limits} bound the bits needed for \emph{every} set of $k$ documents to be
+retrievable, a worst-case condition rather than a statement about average quality. Matryoshka
+training~\citep{kusupati2022matryoshka} makes prefixes of an embedding usable, and its combination with int8 and
+binary codes has been benchmarked~\citep{hier2026mrlquant}. Relevance-guided calibration reweights the directions of
+a spectral compressor with relevance judgements~\citep{li2026residual}; our analysis uses no labels. In a different
+domain, \citet{spendbits2026} treat the quantization of an LLM's key--value cache as transform coding with the
+statistics of the queries, the argument behind our query-weighted water-filling. Quantizing the weights of the
+encoder~\citep{ptq2026embedders} is a different problem: we compress its outputs. Table~\ref{tab:related} places the
+closest work next to ours.
+
+\begin{table}[t]
+\centering\scriptsize
+\begin{tabular}{L{0.12\textwidth}L{0.24\textwidth}L{0.19\textwidth}L{0.19\textwidth}L{0.12\textwidth}}
+\toprule
+Work & Quantizers studied & Geometry & Prediction & Models \\
+\midrule
+\citet{zhou2026bitaware} & scalar (8 to 2 bits), binary, PQ, OPQ, PCA, random rotation, whitening & effective
+rank, anisotropy & scaling laws over configurations & 6 trained, plus public checkpoints \\
+\addlinespace
+\citet{herman2026closedforms} & PQ, OPQ, IVF, HNSW, multi-vector encodings; not scalar or binary & moment statistics;
+centering and whitening as corrective transforms & closed forms and synthetic twins, label-free & 17 dense, 4
+late-interaction \\
+\addlinespace
+\citet{binaryhetero2026} & binary (with a second, magnitude bit), random rotation & covariance, coordinate
+heterogeneity & approximate fidelity formulas & 9 families \\
+\addlinespace
+\citet{hakari2026} & int8, binary, float rescoring & -- & -- (benchmark) & 33 dense \\
+\addlinespace
+This work & binary, scalar, PQ, OPQ, RaBitQ, TurboQuant $\pm$ centering, transform coder & common mode
+($\lVert\mu\rVert$), spectrum priced in bits by water-filling & per-query noise/margin law, label-free; bits saved
+& \NModels{} (\NOpenModelsNum{} open, \NApiModelsNum{} API) \\
+\bottomrule
+\end{tabular}
+\caption{The closest work. Entries summarize what each paper reports; ``--'' means the paper does not address it.}
+\label{tab:related}
+\end{table}

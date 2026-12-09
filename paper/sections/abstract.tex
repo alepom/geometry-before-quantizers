@@ -1,0 +1,31 @@
+Text embeddings are compressed to make retrieval indexes affordable, and the debate over which quantizer to use,
+from product quantization to rotation-based methods such as TurboQuant and RaBitQ, is about the quantizers. We ask
+how much of the quality of a compressed index is decided instead by the representation it compresses. We
+hypothesize that much of the difference between quantizers is a mismatch with the geometry of the embeddings: their
+common mode (the mean of the document vectors: subtracting it shifts every inner-product score for a given query
+by the same amount, preserving the exact ranking) and their spectrum (the uneven
+spread of the remaining variance over directions), both measurable from the vectors alone; and that what remains is
+set by the margins of the model, how far its top results stand from the next ones. We test four consequences: at
+fixed bits per dimension the model explains more of retrieval quality than the quantizer (H1); what centering gains
+for a random rotation grows with the norm of the mean vector (H2); the bits a transform coder (a rotation into the
+principal directions, with more bits where the variance is larger) saves over a centered random rotation are
+predicted by reverse water-filling on the covariance of the documents, weighted by the second moment of the queries
+(H3); and a noise/margin law with one noise constant per configuration and (collection, model) pair, calibrated on a
+sample of queries, predicts compressed recall without searching a compressed index (H4). The claims and their thresholds came from two pilots on ESCI and three exploratory collections. We tested them on
+five held-out collections and \NConfPairs{} prespecified (collection, model) pairs, which exclude the
+pairs seen in the pilots, with \NModels{} models and \NGridConfigs{} configurations, under a protocol frozen in the project's git
+repository before any confirmatory result (not deposited with a third-party registry) and a hash lock stamped on
+every result file. On the held-out collections H1 was \ConfVerdictHOne{}, H2 \ConfVerdictHTwo{}, H3
+\ConfVerdictHThree{} and H4 \ConfVerdictHFour{}. At fixed bits per dimension the model explained a median share of
+\ConfHOneMedianModel{} of the variance of nDCG@10 and the quantizer \ConfHOneMedianMethod{}. That share includes the
+models' differences in float32 quality: post hoc, against each model's own float32, the median across (collection,
+width) cells of the mean nDCG@10 loss was \ConfPHLossMean{} (\ConfPHLossMeanOne{} at 1 bit), and which quantizer lost
+least depended on the model. Descriptively, in \ConfHOneMatched{} pairs some compressed code of another model, among
+those we ran, matched a float32 model with at least 8 times fewer bytes per vector. The gain of centering for
+TurboQuant at 2 bits rose with the norm of the mean vector (Spearman $\rho = \ConfHTwoRho$), from \ConfDCenterGainMin{}
+to \ConfDCenterGainMax{} of recall@10, so that norm, read before compressing, tells how much this cheap step is worth.
+Reverse water-filling predicted the bits saved by the transform coder with $r = \ConfHThreeR$, but above the observed
+saving in \ConfPHThreeOverShare{} of the cases (post hoc). The law predicted recall@10 within 2 points in
+\ConfPHWithinTwo{} of the configurations (post hoc), but missed its prespecified bound on the largest error, almost
+always at 1 bit per dimension or less, and for one family also its bound on the mean absolute error. The harness, the
+protocol and the results \ReleaseVerb.

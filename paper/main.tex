@@ -1,0 +1,140 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{textcomp}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning,decorations.pathreplacing,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Geometry Before Quantizers: A Prespecified Study of What Decides the Quality of Compressed
+  Text Embeddings}, pdfauthor={Alessio Pomaro}}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\graphicspath{{figures/}}
+
+% palette: the validated categorical order of the explainer page (light mode), and its inks
+\definecolor{ink}{HTML}{0F1A2C}
+\definecolor{ink2}{HTML}{4A5670}
+\definecolor{ink3}{HTML}{7B869C}
+\definecolor{rule}{HTML}{DCE2EB}
+\definecolor{gridc}{HTML}{E8ECF2}
+\definecolor{dotc}{HTML}{B8C1D1}
+\definecolor{accent}{HTML}{2F55F4}
+\definecolor{warm}{HTML}{F2643A}
+\definecolor{teal}{HTML}{0E9F9A}
+\definecolor{cA}{HTML}{257DE0}
+\definecolor{cB}{HTML}{F47230}
+\definecolor{cC}{HTML}{00B894}
+\definecolor{cD}{HTML}{F2A600}
+\definecolor{cE}{HTML}{EE7FAC}
+\definecolor{cF}{HTML}{008A17}
+\definecolor{pendingc}{HTML}{C2410C}
+\pgfplotsset{
+  geoq/.style={
+    width=0.48\textwidth, height=0.40\textwidth,
+    axis line style={ink3, line width=0.4pt}, tick style={ink3, line width=0.4pt},
+    major grid style={gridc, line width=0.4pt}, grid=major,
+    tick label style={font=\scriptsize, text=ink2}, label style={font=\small, text=ink},
+    legend style={font=\scriptsize, draw=none, fill=white, fill opacity=0.85, text opacity=1},
+    legend cell align=left, every axis plot/.append style={line width=0.9pt},
+  },
+  dotA/.style={only marks, mark=*, mark size=1.7pt, mark options={fill=cA, draw=white, line width=0.3pt}},
+  dotB/.style={only marks, mark=*, mark size=1.7pt, mark options={fill=cB, draw=white, line width=0.3pt}},
+  dotC/.style={only marks, mark=*, mark size=1.7pt, mark options={fill=cC, draw=white, line width=0.3pt}},
+  dotD/.style={only marks, mark=*, mark size=1.7pt, mark options={fill=cD, draw=white, line width=0.3pt}},
+  dotE/.style={only marks, mark=*, mark size=1.7pt, mark options={fill=cE, draw=white, line width=0.3pt}},
+  dotGray/.style={only marks, mark=o, mark size=1.5pt, mark options={draw=ink3, line width=0.4pt}},
+  diag/.style={ink3, dashed, line width=0.5pt, forget plot},
+}
+
+% a number the confirmatory run has not produced yet: visible, never mistaken for a result
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\pending}{\mbox{\textcolor{pendingc}{\textbf{[pending]}}}}
+% a choice left to the author (license, repository, release of the API embeddings)
+\newcommand{\decide}[1]{\textcolor{pendingc}{\textbf{[author to decide: #1]}}}
+% a verdict as a mark: a tick for "supported", a cross for anything else (figures/design.tex)
+\ExplSyntaxOn
+\NewDocumentCommand{\verdictmark}{m}
+  {\str_if_eq:eeTF{#1}{supported}{\textcolor{teal}{\boldmath$\checkmark$}}{\textcolor{warm}{\boldmath$\times$}}}
+\ExplSyntaxOff
+% a passage to write after the confirmatory run; none may remain in a published version
+\newcommand{\todo}[1]{\par\noindent\fbox{\parbox{0.97\linewidth}{\small\textcolor{pendingc}{\textbf{To be
+written after the confirmatory run.}} #1}}\par}
+
+\input{generated/meta.tex}
+\input{generated/numbers.tex}
+\input{generated/descriptive_exploratory.tex}
+\InputIfFileExists{generated/descriptive_confirmatory.tex}{}{}
+\InputIfFileExists{generated/posthoc_confirmatory.tex}{}{}
+
+\title{Geometry Before Quantizers\\
+\large A Prespecified Study of What Decides the Quality of Compressed Text Embeddings}
+\author{\PaperAuthors}
+\date{\PaperVersionLine}
+
+% long code names (\texttt) cannot hyphenate: let TeX stretch a line rather than overflow the margin
+\setlength{\emergencystretch}{1.5em}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\input{sections/abstract}
+\end{abstract}
+
+\noindent\textbf{Status.} \PaperStatus
+
+\input{sections/introduction}
+\input{sections/related}
+\input{sections/method}
+\input{sections/design}
+\input{sections/results_exploratory}
+\input{sections/results_confirmatory}
+\input{sections/results_descriptive}
+\input{sections/discussion}
+\input{sections/limitations}
+\input{sections/conclusion}
+
+\section*{Version history}
+Version 2 (this version, \PaperVersionDate): revised from version 1. The variance of the noise of
+TurboQuant is corrected (Equation~\eqref{eq:noisevar} and the appendix) and checked against the calibrated constants
+(Section~\ref{sec:descriptive}, analysis~(7)); H1 is complemented by the loss against each model's own float32
+(analysis~(2)); the exploratory collections are reported with the full grid (analysis~(5)); the explanation first
+given for the shortfall of H3 is withdrawn and its cause left open; the wording of H4, the abstract, the limitations
+and the availability of the materials are clarified. The subtitle and the text say ``prespecified'' where
+version 1 said ``preregistered'': the protocol was frozen in the study's git repository, not with a registry. The
+verdicts of the prespecified rules and every confirmatory number are unchanged; everything added is labeled post hoc
+or descriptive.
+
+Version 1 (9 December 2026): first complete version, with the confirmatory analysis of protocol v1; internal draft,
+not deposited.
+
+\section*{AI assistance and authorship}
+\input{sections/ai_statement}
+
+\section*{Funding and competing interests}
+This study received no external funding. The author has no financial or other
+relationship with OpenAI, Google, the developers of the open models studied, or the authors of TurboQuant, RaBitQ
+or FAISS.
+
+\section*{Code and data availability}
+\input{sections/availability}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\input{sections/appendix}
+\end{document}

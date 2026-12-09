@@ -1,0 +1,44 @@
+% How the study was run: where the claims came from, the freeze, the held-out test. Schematic; numbers and verdicts
+% from the generated macros (\verdictmark in main.tex draws a tick for "supported", a cross otherwise).
+\begin{tikzpicture}[font=\scriptsize, >={Stealth[length=5pt]},
+  stage/.style={rounded corners=3pt, draw=rule, fill=white, line width=0.6pt, minimum height=2.75cm,
+    text width=2.6cm, align=left, inner sep=6pt, anchor=north west, text=ink2},
+  title/.style={font=\small\bfseries, text=ink}]
+% the two halves: data already seen, and data held out until the analysis
+\fill[gridc, rounded corners=5pt] (-0.25,0.25) rectangle (6.55,-3.25);
+\fill[teal!8, rounded corners=5pt] (7.65,0.25) rectangle (16.85,-3.25);
+\node[anchor=south west, text=ink2, font=\scriptsize\itshape] at (-0.2,0.28) {data the claims came from};
+\node[anchor=south east, text=teal, font=\scriptsize\itshape] at (16.8,0.28)
+  {held-out pairs, unseen until the analysis};
+\node[stage] (s1) at (0,0) {\textcolor{ink}{\small\bfseries Pilots}\\[3pt]
+  Product search (ESCI), two models: the noise/margin law and the price of the geometry first appear.};
+\node[stage] (s2) at (3.3,0) {\textcolor{ink}{\small\bfseries Exploration}\\[3pt]
+  \NExplCollections{} collections, reduced grid: the four claims and their thresholds are written down.};
+\node[stage] (s3) at (7.9,0) {\textcolor{ink}{\small\bfseries Held-out grid}\\[3pt]
+  \NConfCollections{} held-out collections, \NConfPairs{} prespecified (collection, model) pairs, \NGridConfigs{}
+  configurations each.};
+\node[stage, text width=5.35cm] (s4) at (11.2,0) {\textcolor{ink}{\small\bfseries One analysis}\\[3pt]
+  Frozen rules, frozen code, run once:\\[4pt]
+  \begin{tabular}{@{}l@{\hspace{5pt}}l@{\hspace{4pt}}l@{}}
+  \textcolor{ink}{\bfseries H1} & \verdictmark{\ConfVerdictHOne} & model $>$ compressor\\[1.5pt]
+  \textcolor{ink}{\bfseries H2} & \verdictmark{\ConfVerdictHTwo} & centering gain grows with $\lVert\mu\rVert$\\[1.5pt]
+  \textcolor{ink}{\bfseries H3} & \verdictmark{\ConfVerdictHThree} & price of the spectrum in bits\\[1.5pt]
+  \textcolor{ink}{\bfseries H4} & \verdictmark{\ConfVerdictHFour} & recall without compressed search
+  \end{tabular}};
+% the freeze
+\draw[accent, line width=1.4pt] (7.1,0.45) -- (7.1,-3.45);
+\begin{scope}[shift={(7.1,-1.2)}]
+  \fill[white, rounded corners=2pt] (-0.42,-0.75) rectangle (0.42,0.62);
+  \draw[accent, line width=1.1pt] (-0.15,0.12) -- (-0.15,0.3) arc (180:0:0.15) -- (0.15,0.12);
+  \fill[accent, rounded corners=1.5pt] (-0.25,-0.24) rectangle (0.25,0.14);
+  \fill[white] (0,-0.04) circle (0.045);
+  \node[text=accent, font=\scriptsize\bfseries] at (0,-0.5) {freeze};
+\end{scope}
+\node[text=accent, font=\tiny, align=center, anchor=north] at (7.1,-3.5)
+  {protocol, pairs and code hashed;\\ every result file stamped};
+% arrows between stages
+\draw[->, ink3, line width=0.8pt] (s1.east |- 0,-1.2) -- (s2.west |- 0,-1.2);
+\draw[->, ink3, line width=0.8pt] (s2.east |- 0,-1.2) -- (6.55,-1.2);
+\draw[->, ink3, line width=0.8pt] (7.65,-1.2) -- (s3.west |- 0,-1.2);
+\draw[->, ink3, line width=0.8pt] (s3.east |- 0,-1.2) -- (s4.west |- 0,-1.2);
+\end{tikzpicture}

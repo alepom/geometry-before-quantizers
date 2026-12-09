@@ -1,0 +1,222 @@
+\section{Study design}
+\label{sec:design}
+
+The study follows protocol v1, written after an exploratory phase and frozen on \FreezeDate{}, before any result was
+computed on the pairs that test it (on ESCI only the two pilot models had been run, and their pairs are excluded), and amended by \DeviationsText{} before any confirmatory
+analysis (Section~\ref{sec:deviations}). This section summarizes the protocol; the frozen text is in the repository
+(\texttt{protocol-v1.md}), with its amendments (\texttt{DEVIATIONS.md}).
+
+\subsection{Collections}
+\label{sec:collections}
+
+Table~\ref{tab:collections} lists the \NCollections{} collections: seven from BEIR~\citep{thakur2021beir} and the US
+part of Amazon's Shopping Queries Dataset (ESCI)~\citep{reddy2022esci}, whose judgements are graded (exact,
+substitute, complement, irrelevant, with gains 1, 0.1, 0.01 and 0). For ESCI, 1{,}000 test queries of the dataset's ``small''
+version, whose judgements are more complete, were sampled with a fixed seed in the pilot; the corpus holds every
+product judged for them plus randomly drawn products of the same locale, 200{,}000 in all, each described by its
+title, brand, color and bullet points and truncated at 600 characters. They differ in domain, in size (from a few thousand documents to \NDocsMax{}) and in the
+density of their judgements; Quora, made of near-duplicate questions, is a stress test of small margins. Queries
+with at least one positive judgement are kept, at most \NQueriesMax{} per collection, sampled with a fixed seed where
+there are more; TREC-COVID has only \NQueriesTrecCovid{}. As in BEIR's evaluation, a document with the same
+identifier as the query is excluded from its results. The SHA1 hashes of the identifier lists of each corpus and
+query sample are part of the frozen protocol.
+
+\begin{table}[t]
+\centering\small
+\input{generated/table_collections.tex}
+\caption{Collections. The three exploratory collections were analyzed before the protocol was written; the five
+confirmatory ones were held out until the freeze. $^{a}$ESCI was seen before the freeze only for the two pilot models,
+multilingual-e5-base and text-embedding-3-large at 1{,}536 dimensions; those pairs, and text-embedding-3-large at full
+width, whose first 1{,}536 values are the pilot's vectors, are excluded from the confirmatory set. The frozen protocol
+named e5-base-v2 as the first pilot model; the correction is the deviation of Section~\ref{sec:deviations}.}
+\label{tab:collections}
+\end{table}
+
+\subsection{Models}
+\label{sec:models}
+
+The \NModels{} prespecified models (Table~\ref{tab:models}) span sizes from \DimMin{} to \DimMax{} dimensions,
+English and multilingual training, and three relations to compression, as declared by their authors: none,
+Matryoshka training (MRL)~\citep{kusupati2022matryoshka}, and MRL with objectives for binary or integer codes. The
+\NOpenModels{} open models run locally with sentence-transformers~\citep{reimers2019sbert}, with the prefixes or
+prompts of their model cards and the maximum lengths of Table~\ref{tab:models}; the \NApiModels{} API models are called at full width. text-embedding-3-large is also truncated to 1{,}536
+dimensions and renormalized (the width of the ESCI pilot); being derived, that variant is reported but never enters
+a confirmatory decision rule. The API models are not run on TREC-COVID, a choice made before any result. The model
+revisions and the dates of the API calls are recorded with each embedding.
+
+\begin{table}[t]
+\centering\scriptsize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{\input{generated/table_models.tex}}
+\caption{Models. ``Trained for compression'' records what the authors declare: Matryoshka representation learning
+(MRL), with or without objectives for binary or integer codes. The derived model is text-embedding-3-large truncated
+to 1{,}536 dimensions and renormalized.}
+\label{tab:models}
+\end{table}
+
+\subsection{Methods}
+\label{sec:grid}
+
+Each (collection, model) pair is compressed with the \NGridConfigs{} configurations of Table~\ref{tab:grid}, with
+seed 0 throughout. Data-oblivious methods use no statistics of the collection beyond, when centered, its mean;
+data-aware methods learn codebooks or transforms from it. Binary codes keep the sign of each coordinate (of
+$x-\mu$ when centered); the symmetric variant compares them with the signs of the query (of $q-\mu$ when centered) by
+Hamming distance, the asymmetric one scores the float query against the signs scaled per dimension by the mean
+absolute deviation of that coordinate, the only statistic it learns. TurboQuant follows Algorithm~1 of its paper~\citep{zandieh2025turboquant}, with and without the
+centering of Section~\ref{sec:centering}; it is measured at five and six bits, centered, only to give H3 a reference
+curve wide enough. RaBitQ is the FAISS implementation~\citep{douze2024faiss} with float queries (\texttt{qb=0}; the
+library's default quantizes queries to four bits). The scalar quantizer maps each dimension's range in the
+collection to $2^b$ uniform levels. PQ and OPQ use $bd/8$ sub-quantizers of 256 centroids each; PQ is trained on 100{,}000
+vectors, OPQ (rotation and codebooks) on 50{,}000 with 10 iterations, since FAISS's OPQ is slow.
+
+\begin{table}[t]
+\centering\scriptsize
+\resizebox{\textwidth}{!}{\input{generated/table_grid.tex}}
+\caption{The grid: \NGridConfigs{} configurations per (collection, model) pair. Bits are nominal (bits of the code
+per dimension); the stored side information, when there is some, is listed and counted in the measured bytes but
+not in the bits.}
+\label{tab:grid}
+\end{table}
+
+The configurations are grouped in \emph{families} for the decision rules: TurboQuant and centered TurboQuant, the
+three KLT weightings, RaBitQ, PQ, OPQ, scalar, and the binary codes by kind and centering. H1 compares, at each width,
+a fixed list of families, set on the exploratory grid and frozen in the analysis code: at 1 bit \HOneFamiliesOne; at
+2 bits \HOneFamiliesTwo; at 4 bits \HOneFamiliesFour. Families measured but outside H1 (OPQ, PQ at 1 and 4 bits, the
+asymmetric binary codes, the uncentered symmetric binary, KLT at 0.5 bits, TurboQuant at 3, 5 and 6 bits) enter H3,
+H4 or the descriptive analyses. Each pair is computed in three \emph{passes} of the harness: the reduced grid of the
+exploratory phase (\emph{quick}), the rest of the grid except OPQ (\emph{full}), and OPQ, the slowest, last.
+
+\subsection{Measures}
+\label{sec:measures}
+
+For every configuration and query, the harness records recall@10 against the exact float32 top 10, recall@100,
+nDCG@10 with the collection's judgements (linear gains, ideal ranking from all judgements of the query), and, after
+rescoring the top $k$ candidates in float32 for each $k \in \{\RescoreKs\}$, recall@10 and nDCG@10 again. Means come
+with 95\% bootstrap intervals over queries. The exact top \KMax{} is computed once per pair. The geometry of
+Section~\ref{sec:geometry} is computed from the documents (up to 100{,}000 of them for the spectrum) and the queries,
+without labels. The predictor of Section~\ref{sec:law} is calibrated on \PredictQueries{} queries drawn with seed 0
+(for KLT-query, about 100 of them, in the fold held out from fitting; on TREC-COVID, all \NQueriesTrecCovid{}), and
+the calibration queries are scored with the others.
+
+\subsection{Exploratory and confirmatory data}
+\label{sec:prereg}
+
+The claims of Section~\ref{sec:intro} were not written in advance. They came from two pilots on ESCI and from an
+exploratory pass of a reduced grid over SciFact, NFCorpus and ArguAna, which also suggested the analyses and fixed the
+thresholds. Data that suggest a hypothesis cannot test it, so the protocol holds out five collections (SciDocs, FiQA,
+TREC-COVID, Quora and ESCI) and fixes in advance the list of \NConfPairs{} (collection, model) pairs that test the
+claims (the \NOpenModels{} open models on the five, the \NApiModels{} API models on four, minus the ESCI pairs already
+seen). The freeze followed the practice of preregistration~\citep{nosek2018prereg}, but in the study's own git repository
+rather than with a registry, so we call the study prespecified (Section~\ref{sec:limitations}); mechanisms make it
+checkable (Figure~\ref{fig:design}):
+
+\begin{itemize}
+\item \textbf{A lock.} The protocol, the configurations, the harness and the analysis code, the run script and the
+hashes of the identifier lists of every corpus and query sample, \LockFiles{} files in all, are hashed in \texttt{protocol-v1.lock} (SHA256
+\texttt{\FreezeLockDigestShort\dots}); the commit that adds it (\texttt{\FreezeCommit}) is tagged \texttt{protocol-v1}.
+After the deviation described below (Section~\ref{sec:deviations}) the lock was written again (SHA256 \texttt{\LockDigestShort\dots})
+in the commit tagged \texttt{\DevTag} (\texttt{\DevCommit}, \DevDate).
+\item \textbf{A stamp on every result.} Every result and geometry file records the lock's digest if, when that
+pair's pass of the grid started, every locked file on disk matched the lock, and a \texttt{dirty} mark otherwise. The
+stamp certifies the files on disk, not the code a running process has loaded; the pipeline was restarted after the
+freeze so that every process loaded the frozen code. A confirmatory pair with any row not stamped with an accepted
+digest is excluded and reported. The analysis refuses to run unless its own files are the frozen ones.
+\item \textbf{Sealed reads.} Until the confirmatory analysis, the tools read only the exploratory collections; the
+run log, which prints per-configuration metrics, stays unread; progress is followed by counts.
+\item \textbf{One run.} The analysis runs once, when the grid has finished on every confirmatory pair, or on
+\AnalysisDeadline{} on the pairs finished by then, the others reported as missing.
+\end{itemize}
+
+\noindent At the freeze the grid had produced no result on the confirmatory pairs: it was paused before
+reaching them and restarted with the frozen code. Changes after the freeze are recorded in \texttt{DEVIATIONS.md};
+a bug that affects results is fixed with a regression test, the affected configurations are run again, and both
+results are reported. Before the freeze, a sub-agent with its own context reviewed the protocol and its code as a
+referee, without access to any confirmatory result; Appendix~\ref{app:review} lists what it found and what changed.
+
+\begin{figure}[t]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/design.tex}}
+\caption{How the study was run. The claims and their thresholds come from data already seen (grey); the freeze
+hashes the protocol, the list of pairs and the code, and stamps every result; the held-out grid runs on pairs
+no tool reads until the single analysis, whose verdicts are shown on the right. Schematic.}
+\label{fig:design}
+\end{figure}
+
+\paragraph{Deviation.}
+\label{sec:deviations}
+One error in the frozen protocol was found and corrected on \DevDate{}, before any confirmatory analysis. The protocol
+said that the ESCI pilots had used e5-base-v2 and text-embedding-3-large at 1{,}536 dimensions; the pilot code shows
+that the first was multilingual-e5-base. As frozen, the confirmatory set therefore held a pair already seen (ESCI
+$\times$ multilingual-e5-base) and left out one never seen (ESCI $\times$ e5-base-v2), against the protocol's own rule.
+The correction swaps the two, so the set still has \NConfPairs{} pairs. It was found while writing this paper, by
+checking the pilot code against the protocol, and follows from that code alone: no result was read to find or decide
+it. The grid had not yet reached ESCI with any open model, so neither pair had an embedding or a result; the pipeline,
+which runs every model on every collection whatever the confirmatory set, did not have to compute anything again.
+Rules, thresholds, seeds and grid are unchanged. The lock was written again by the same command that applied the
+change, and results stamped with the original lock remain accepted, as the protocol provides for a declared re-freeze.
+
+\texttt{DEVIATIONS.md} also records how the grid was run, in an operational note (O1) that changes nothing locked: a
+parallel runner issued the same commands as the frozen pipeline script, several pairs at a time, to finish before the
+deadline; the error stream of each run, kept apart from the unread run log, could be read to diagnose failures;
+result files left unreadable by a killed process were deleted, unread, and computed again, after an out-of-memory
+stop of the machine among other causes; and results can differ in the last digits with the number of threads,
+which no rule depends on.
+
+\subsection{Decision rules}
+\label{sec:rules}
+
+Table~\ref{tab:rules} gives the four rules as frozen. A pair counts only when all three passes of the grid have
+finished on it; configurations without a result are listed with their errors. H3 and H4 have a ``not decided''
+outcome for the cases where the data cannot answer: too many KLT configurations beyond TurboQuant's measured range
+(H3), or a family without predictions (H4).
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lp{0.47\textwidth}p{0.37\textwidth}}
+\toprule
+ & Rule & Supported if \\
+\midrule
+H1 & For each collection and $b \in \{1,2,4\}$, two-way decomposition (models $\times$ families) of nDCG@10. Each
+table is balanced: families present for at least 80\% of the models are kept, then models missing any of them are
+dropped; a cell needs at least 3 models and 2 families. &
+model share $\geq \ThrHOneShare$ in at least \ThrHOneCells{} of the cells, \textbf{and} median model share
+$\geq \ThrHOneMedian$ \\
+\addlinespace
+H2 & Spearman $\rho$ between $\lVert\mu\rVert$ and the gain of centering for TurboQuant at 2 bits (recall@10,
+centered minus raw), over (model, collection) pairs. &
+$\rho \geq \ThrHTwoRho$ \textbf{and} the 95\% bootstrap interval (resampling models with all their pairs,
+\BootDraws{} draws, seed 0) excludes 0 \\
+\addlinespace
+H3 & KLT-query at 1 and 2 bits, in pairs with centered TurboQuant at all \NTQWidths{} widths: observed saving $b'-b$
+(Section~\ref{sec:tax}) against the reverse water-filling prediction with query weights, pooled over models,
+collections and both widths. &
+\textbf{not decided} if more than \ThrHThreeAbove{} of the cases are above the range; \textbf{not supported} if more
+than \ThrHThreeBelow{} are below it; otherwise Pearson $r \geq \ThrHThreeR$ \textbf{and} mean absolute error
+$\leq \ThrHThreeMAE$ bit/dim over the cases in range \\
+\addlinespace
+H4 & Predicted minus measured recall@10, per family with float32 queries: TurboQuant $\pm$ centering, KLT (three
+weightings), RaBitQ, PQ, OPQ, scalar, asymmetric binary $\pm$ centering. &
+\textbf{not decided} if any of the \NFloatFamilies{} families has no prediction; otherwise every family has mean
+absolute error $\leq \ThrHFourMAE$ \textbf{and} maximum absolute error $\leq \ThrHFourMax$ \\
+\bottomrule
+\end{tabular}
+\caption{The decision rules of protocol v1, computed by \texttt{python -m geoq.confirm} at the locked hash.}
+\label{tab:rules}
+\end{table}
+
+\subsection{What is not confirmatory}
+\label{sec:notconfirmatory}
+
+The protocol reports descriptively, never as tests: the symmetric binary in H4 (it quantizes the query too, which the
+law does not model); the share of cells where the model share exceeds the method share, and the (collection, model)
+pairs whose float32 configuration is matched by another model's compressed configuration with at least 8 times less
+memory (both with H1); the ratio
+between the range of recall@10 among geometry-aware methods and among all families; the number of rescoring
+candidates $k^\ast$ and the two-stage curves; open against API models; the grouping by training for compression;
+timings and memory. Any analysis written after the freeze is labeled as not confirmatory (post hoc or descriptive).
+
+\subsection{Compute}
+\label{sec:compute}
+
+Open models were embedded on a single laptop GPU (NVIDIA RTX 4050, 6 GB), and the grid ran on the CPU of the same
+machine. Every step is resumable and records its inputs, so that a pair can be recomputed alone.

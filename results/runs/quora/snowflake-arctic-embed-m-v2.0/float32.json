@@ -1,0 +1,18 @@
+{
+ "dataset": "quora",
+ "model": "snowflake-arctic-embed-m-v2.0",
+ "n": 522931,
+ "d": 768,
+ "n_queries": 1000,
+ "lock_sha256": "f727460c29ed50246def1edde0ff19ac480c67ff3eceea886e09859128b3b16a",
+ "run_id": "float32",
+ "method": "float32",
+ "bits": 32,
+ "bytes_per_vec": 3072,
+ "recall@10": 1.0,
+ "ndcg@10": {
+  "mean": 0.8821981848828949,
+  "ci_lo": 0.8670791204422696,
+  "ci_hi": 0.8961955196433614
+ }
+}
