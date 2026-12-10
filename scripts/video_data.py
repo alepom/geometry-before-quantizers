@@ -106,9 +106,9 @@ def main() -> None:
         fail("la lunghezza del vettore non coincide con dim")
 
     out = {
-        "provisional": True,
-        "provisionalNote": "Dati definitivi (analisi confermativa, numeri del paper in \"paper\"); restano da aggiornare "
-                           "le scene 6-9 e i loro testi, poi \"provisional\" diventa false.",
+        # le scene 6-9 leggono i risultati definitivi dal 10 dicembre 2026: niente più etichetta di bozza
+        "provisional": not bool(d.get("final")),
+        "provisionalNote": "Dati definitivi: analisi confermativa del paper (\"results\", \"paper\").",
         "source": "explainer/data.json",
         "sourceGenerated": d["generated"],
         # Scena 1: la mappa (430 prodotti reali proiettati in 2D, 6 gruppi + punti presi a caso, c = -1).

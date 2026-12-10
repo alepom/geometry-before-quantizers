@@ -7,7 +7,7 @@
 | Protocol, lock, deviations, documentation | `protocol-v1.md`, `protocol-v1.lock`, `DEVIATIONS.md`, `README.md`, `CITATION.cff`, `explainer/` | CC BY 4.0 | |
 | Results | `results/` | CC BY 4.0 | metrics, constants, predictions and geometry statistics only; no text of the collections |
 | Collection metadata | `data/*/meta.json` | CC BY 4.0 | counts and hashes only; no text of the collections |
-| Embeddings of the API models | restricted Zenodo record | shared on request for verification | not released publicly: they derive from texts whose licenses differ by collection, some of them non-commercial |
+| Embeddings of the API models | not in this repository | available from the author on request, for verification | not released publicly: they derive from texts whose licenses differ by collection, some of them non-commercial |
 
 ## Third-party material used, not redistributed in this repository
 

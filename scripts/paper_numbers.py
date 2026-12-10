@@ -39,17 +39,18 @@ PENDING = r"\pending{}"
 
 # ------------------------------------------------------------------ paper metadata (edit here, never in the .tex)
 PAPER_VERSION = 2        # 1: internal draft of 9 December 2026, never deposited; 2: revised
-VERSION_DATE = "December 2026"   # date of this version, in the version history: set to the deposit date
+VERSION_DATE = "10 December 2026"   # date of this version (deposit on Zenodo), in the version history
 AUTHORS = r"Alessio Pomaro\\\small Independent Researcher, ORCID 0009-0008-6975-996X"
 REPORT_DOI = "10.5281/zenodo.25042239"     # Zenodo DOI of the paper (reserved 10 December 2026)
 SOFTWARE_DOI = "10.5281/zenodo.25042253"   # Zenodo DOI of software and results (reserved 10 December 2026)
 # decided by the author on 9 December 2026, as for tracetrim
 REPOSITORY = "https://github.com/alepom/geometry-before-quantizers"
 CODE_LICENCE = r"the MIT license for the code and CC~BY~4.0 for the paper, the protocol, the documentation and the results"
-RELEASED = False         # True once the repository is public and the archive deposited: the text then says "are released"
-API_EMBEDDINGS = (("deposited" if RELEASED else "to be deposited")
-                  + " on Zenodo with restricted access and shared on request for verification, not released publicly:"
-                    " they derive from texts whose licenses differ by collection, some of them non-commercial")
+RELEASED = True          # repository public and archive deposited on 10 December 2026: the text says "are released"
+# decided 10 December 2026: on request, so that publication does not wait for a restricted record (it can be added
+# later without changing this sentence)
+API_EMBEDDINGS = ("available from the author on request, for verification, and not released publicly: they derive from"
+                  " texts whose licenses differ by collection, some of them non-commercial")
 
 # decision thresholds of protocol v1, as coded in src/geoq/confirm.py (checked against confirm.RULES below)
 THRESH = {"HOneShare": "0.50", "HOneCells": "80\\%", "HOneMedian": "0.70", "HTwoRho": "0.5", "HThreeAbove": "25\\%",
