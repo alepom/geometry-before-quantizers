@@ -1,3 +1,7 @@
+<!doctype html>
+<html lang="it">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>La mappa dei significati</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -179,7 +183,7 @@ footer { border-top: 1px solid var(--rule); padding-block: 26px 48px; margin-top
 <div class="wrap">
   <header class="top">
     <span class="brand">Geometry before quantizers · studio sugli embedding</span>
-    <span class="status" id="status">risultati provvisori</span>
+    <span class="status" id="status">risultati definitivi</span>
   </header>
 
   <section class="hero">
@@ -290,7 +294,7 @@ footer { border-top: 1px solid var(--rule); padding-block: 26px 48px; margin-top
       <h2>Una griglia su misura</h2>
       <p>Arrotondare vuol dire dividere lo spazio in caselle e sostituire ogni punto con il centro della sua casella. Molti metodi usano la stessa griglia in tutte le direzioni. Ma i dati non sono rotondi: si allungano in alcune direzioni più che in altre.</p>
       <p>Una griglia su misura mette più caselle dove i dati si estendono e meno dove sono stretti. Con le stesse 16 caselle, l'errore scende molto.</p>
-      <p class="muted" id="tax-claim">Nei dati dello studio la griglia su misura (KLT) fa risparmiare in mediana circa 1,4 bit per numero rispetto a TurboQuant centrato. E il risparmio si calcola prima di comprimere, guardando solo la forma dei dati.</p>
+      <p class="muted" id="tax-claim">Nei dati dello studio la griglia su misura (KLT) ha fatto risparmiare in mediana circa 1,2 bit per numero rispetto a TurboQuant centrato. Il risparmio si stima prima di comprimere, guardando solo la forma dei dati.</p>
       <div class="seg" id="grid-seg" role="group" aria-label="Tipo di griglia">
         <button aria-pressed="true" data-mode="0">Griglia uguale per tutti</button>
         <button aria-pressed="false" data-mode="1">Griglia su misura</button>
@@ -315,17 +319,18 @@ footer { border-top: 1px solid var(--rule); padding-block: 26px 48px; margin-top
       <h2>Il modello conta più del compressore</h2>
       <div class="split">
         <span class="hero-num" id="var-model">97%</span>
-        <p>della differenza di qualità dipende da <strong>quale modello</strong> si usa. Il metodo di compressione pesa per il <strong id="var-method">2%</strong>, a parità di bit.</p>
+        <p>della differenza di qualità dipende da <strong>quale modello</strong> si usa. Il metodo di compressione pesa per l'<strong id="var-method">1%</strong>, a parità di bit.</p>
         <div class="bar" id="var-bar" aria-hidden="true"></div>
         <div class="legend"><span><i style="background:var(--accent)"></i>modello</span><span><i style="background:var(--warm)"></i>metodo</span><span><i style="background:var(--dot)"></i>combinazione dei due</span></div>
       </div>
-      <p class="muted" id="dom-claim">Un modello compresso eguaglia spesso un altro modello non compresso, con decine di volte meno memoria.</p>
+      <p class="muted" id="loss-claim"></p>
+      <p class="muted" id="dom-claim">Un modello compresso eguaglia spesso un altro modello non compresso, con molta meno memoria.</p>
     </div>
     <div class="fig">
       <figure class="panel">
         <div class="legend-row" id="front-legend"></div>
-        <div class="svg-box" style="position:relative"><svg id="frontier" viewBox="0 0 760 440" role="img" aria-label="Qualità contro memoria per 14 modelli"></svg><div class="tip" id="front-tip" hidden></div></div>
-        <figcaption>SciFact, 1.000 query su articoli scientifici. Ogni linea è un modello: per ogni budget di memoria mostra il metodo di compressione migliore. I cerchi vuoti sono i modelli senza compressione (float32). Passa sopra una linea per leggerla.</figcaption>
+        <div class="svg-box" style="position:relative"><svg id="frontier" viewBox="0 0 760 440" role="img" aria-label="Qualità contro memoria per 17 modelli"></svg><div class="tip" id="front-tip" hidden></div></div>
+        <figcaption>FiQA, 648 domande di finanza, una delle cinque collezioni del test finale. Ogni linea è un modello: per ogni budget di memoria mostra il metodo di compressione migliore. I cerchi vuoti sono i modelli senza compressione (float32). Passa sopra una linea per leggerla.</figcaption>
       </figure>
     </div>
   </section>
@@ -355,8 +360,8 @@ footer { border-top: 1px solid var(--rule); padding-block: 26px 48px; margin-top
       <span class="eyebrow">Previsione</span>
       <h2>Sapere in anticipo quanto si perde</h2>
       <p>Comprimere aggiunge un piccolo rumore ai punteggi. Se due risultati hanno punteggi lontani, il rumore non li scambia; se sono vicini, sì.</p>
-      <p>Misurando quanto sono vicini i risultati di un modello si prevede quanta qualità resterà, prima di comprimere qualunque cosa.</p>
-      <p class="muted" id="pred-claim">Errore medio della previsione: 0,005 di recall, cioè meno di un risultato su cento.</p>
+      <p>Misurando quanto sono vicini i risultati di un modello si prevede quanta qualità resterà, senza costruire e interrogare l'indice compresso.</p>
+      <p class="muted" id="pred-claim"></p>
     </div>
     <div class="fig">
       <figure class="panel">
@@ -372,16 +377,16 @@ footer { border-top: 1px solid var(--rule); padding-block: 26px 48px; margin-top
       <span class="eyebrow">In sintesi</span>
       <h2>Tre cose da portarsi a casa</h2>
       <div class="takeaways">
-        <div><span class="ix">modello</span><h3>Scegli bene il modello</h3><p class="muted">È la decisione che pesa di più. Un buon modello compresso batte un modello mediocre a piena precisione.</p></div>
-        <div><span class="ix">geometria</span><h3>Rispetta la forma dei dati</h3><p class="muted">Centrare e usare una griglia su misura costa pochi secondi e vale più di un bit per numero.</p></div>
-        <div><span class="ix">previsione</span><h3>Misura prima di comprimere</h3><p class="muted">La forma dei dati dice in anticipo quanti byte servono per la qualità che vuoi.</p></div>
+        <div><span class="ix">modello</span><h3>Scegli bene il modello</h3><p class="muted">È la decisione che pesa di più. Un buon modello compresso può battere un modello più debole a piena precisione, con molta meno memoria.</p></div>
+        <div><span class="ix">geometria</span><h3>Rispetta la forma dei dati</h3><p class="muted">Centrare i vettori costa poco e, per i modelli più "affollati", vale fino a 28 punti di recall. Una griglia su misura risparmia in mediana più di un bit per numero.</p></div>
+        <div><span class="ix">previsione</span><h3>Misura prima di comprimere</h3><p class="muted">Da 2 bit per numero in su, la forma dei dati dice in anticipo quanti byte servono per la qualità che vuoi. Sotto, conviene misurare.</p></div>
       </div>
     </div>
   </section>
 
   <footer>
-    <span class="small" id="foot-cov">Risultati provvisori.</span>
-    <span class="small">Dati: Amazon ESCI (200.000 prodotti, 1.000 ricerche) e BEIR (SciFact, NFCorpus, ArguAna). Le collezioni più grandi sono ancora in calcolo: i numeri di questa pagina si aggiorneranno.</span>
+    <span class="small" id="foot-cov">Risultati definitivi del test finale.</span>
+    <span class="small">Dati: le mappe e gli esempi usano il catalogo Amazon ESCI (200.000 prodotti) e, per la folla, SciFact; i risultati vengono dal test finale su cinque collezioni (SciDocs, FiQA, TREC-COVID, Quora ed ESCI), con protocollo fissato prima dei risultati.</span>
   </footer>
 </div>
 
@@ -424,9 +429,14 @@ footer { border-top: 1px solid var(--rule); padding-block: 26px 48px; margin-top
   });
 
   function init(D) {
-    $("#status").textContent = "risultati provvisori · " + D.generated.split(" ")[0].split("-").reverse().join("/");
-    const cov = Object.entries(D.coverage).map(([d, n]) => `${d} (${n} modelli)`).join(", ");
-    $("#foot-cov").textContent = `Risultati provvisori, aggiornati al ${D.generated}. Collezioni già analizzate: ${cov}.`;
+    const P = D.paper || {};
+    $("#status").textContent = D.final ? "risultati definitivi · paper, versione 2" : "risultati provvisori · " + D.generated.split(" ")[0].split("-").reverse().join("/");
+    if (D.final) {
+      $("#foot-cov").innerHTML = `Risultati definitivi del test finale: ${P.pairs} coppie (collezione, modello), ${P.models} modelli, ${P.configs} configurazioni di compressione. Paper: <a href="https://doi.org/${P.doi}">doi.org/${P.doi}</a> · codice, protocollo e risultati: <a href="https://doi.org/${P.software_doi}">doi.org/${P.software_doi}</a>.`;
+    } else {
+      const cov = Object.entries(D.coverage).map(([d, n]) => `${d} (${n} modelli)`).join(", ");
+      $("#foot-cov").textContent = `Risultati provvisori, aggiornati al ${D.generated}. Collezioni già analizzate: ${cov}.`;
+    }
     mapFigure(D); vectorFigure(D); compassFigure(D); crowdFigure(D); bitsFigure(D); gridFigure(D);
     resultFigure(D); stagesFigure(D); predFigure(D);
   }
@@ -679,7 +689,8 @@ footer { border-top: 1px solid var(--rule); padding-block: 26px 48px; margin-top
     const mse = modes.map((M) => pts.reduce((a, p) => { const q = recon(p, M); return a + (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2; }, 0) / N / 2);
     $("#g-a").textContent = it(mse[0], 3); $("#g-b").textContent = it(mse[1], 3);
     $("#g-bits").textContent = "+" + it(0.5 * Math.log2(mse[0] / mse[1]), 1);
-    if (D.tax && D.tax.query) $("#tax-claim").textContent = `Nei dati dello studio la griglia su misura (KLT) fa risparmiare in mediana ${it(D.tax.query, 1)} bit per numero rispetto a TurboQuant centrato. Il risparmio si calcola prima di comprimere, guardando solo la forma dei dati.`;
+    if (D.final) $("#tax-claim").textContent = `Nel test finale la griglia su misura (KLT) ha fatto risparmiare in mediana ${it(D.paper.tax_observed, 1)} bit per numero rispetto a TurboQuant centrato. Il risparmio si stima prima di comprimere, guardando solo la forma dei dati, ma la stima tende a essere ottimista: in mediana ne prevedeva ${it(D.paper.tax_predicted, 1)}.`;
+    else if (D.tax && D.tax.query) $("#tax-claim").textContent = `Nei dati dello studio la griglia su misura (KLT) fa risparmiare in mediana ${it(D.tax.query, 1)} bit per numero rispetto a TurboQuant centrato. Il risparmio si calcola prima di comprimere, guardando solo la forma dei dati.`;
     let mode = 0;
     const seg = $("#grid-seg");
     seg.querySelectorAll("button").forEach((bt) => bt.onclick = () => { mode = +bt.dataset.mode; seg.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === bt)); draw(); });
@@ -722,8 +733,15 @@ footer { border-top: 1px solid var(--rule); padding-block: 26px 48px; margin-top
     $("#var-model").textContent = Math.round(V.model * 100) + "%";
     $("#var-method").textContent = Math.round(V.method * 100) + "%";
     $("#var-bar").innerHTML = `<span style="width:${V.model * 100}%;background:var(--accent)"></span><span style="width:${V.method * 100}%;background:var(--warm)"></span><span style="width:${V.inter * 100}%;background:var(--dot)"></span>`;
-    const ex = D.dominance.examples.find((e) => e.ds === "scifact") || D.dominance.examples[0];
-    $("#dom-claim").innerHTML = `In ${D.dominance.cases} casi su ${D.dominance.of} un modello compresso eguaglia un altro modello senza compressione, con in mediana <strong>${Math.round(D.dominance.median_x)} volte meno memoria</strong>. Su SciFact, ${ex.win} con ${thou(ex.bytes)} byte (${it(ex.ndcg)}) supera ${ex.lose} con ${thou(ex.lose_bytes)} byte (${it(ex.lose_ndcg)}).`;
+    let ex = D.dominance.examples.find((e) => e.ds === "scifact") || D.dominance.examples[0];
+    if (D.final) {
+      const P = D.paper, T = P.teaser;
+      ex = { win: T.win, lose: T.lose, bytes: T.win_bytes, ndcg: T.win_ndcg, lose_bytes: T.lose_bytes, lose_ndcg: T.lose_ndcg };
+      $("#loss-claim").textContent = `Quel ${Math.round(P.share_model * 100)}% comprende anche le differenze che i modelli hanno già senza compressione. Se si guarda solo quanto si perde comprimendo un modello già scelto, il metodo e il suo abbinamento al modello pesano di più, ma la perdita è piccola: in mediana ${it(P.loss_mean, 3)} di nDCG@10, ${it(P.loss_mean_1bit, 3)} a 1 bit per numero.`;
+      $("#dom-claim").innerHTML = `In ${P.matched} coppie su ${P.matched_of} un altro modello, compresso, eguaglia o supera il modello senza compressione con <strong>almeno 8 volte meno memoria</strong>. Su FiQA, ${T.win} a ${it(T.win_bits, 1)} bit per numero (${thou(T.win_bytes)} byte, nDCG@10 ${it(T.win_ndcg)}) supera ${T.lose} senza compressione (${thou(T.lose_bytes)} byte, ${it(T.lose_ndcg)}): ${Math.round(T.factor)} volte meno memoria.`;
+    } else {
+      $("#dom-claim").innerHTML = `In ${D.dominance.cases} casi su ${D.dominance.of} un modello compresso eguaglia un altro modello senza compressione, con in mediana <strong>${Math.round(D.dominance.median_x)} volte meno memoria</strong>. Su SciFact, ${ex.win} con ${thou(ex.bytes)} byte (${it(ex.ndcg)}) supera ${ex.lose} con ${thou(ex.lose_bytes)} byte (${it(ex.lose_ndcg)}).`;
+    }
     const F = D.frontier, svg = $("#frontier"), tip = $("#front-tip");
     const named = [ex.win, ex.lose, "e5-base", "MiniLM-L6"].filter((m, i, a) => a.indexOf(m) === i && F.some((f) => f.model === m)).slice(0, 4);
     const col = (m) => named.includes(m) ? `var(--c${named.indexOf(m) + 1})` : "var(--dot)";
@@ -731,11 +749,12 @@ footer { border-top: 1px solid var(--rule); padding-block: 26px 48px; margin-top
     const W = 760, H = 440, ml = 54, mr = 128, mt = 18, mb = 46;
     const all = F.flatMap((f) => [...f.pts.map((p) => p[1]), f.float[1]]);
     const ylo = Math.floor((Math.min(...all) - 0.005) * 50) / 50, yhi = Math.ceil((Math.max(...all) + 0.005) * 50) / 50;
-    const xl = 5, xh = 13;
+    const xl = 5, xh = Math.max(13, Math.ceil(Math.log2(Math.max(...F.map((f) => f.float[0])))));
     const X = (b) => ml + (Math.log2(b) - xl) / (xh - xl) * (W - ml - mr), Y = (y) => mt + (yhi - y) / (yhi - ylo) * (H - mt - mb);
     let s = "";
     for (let e = xl; e <= xh; e++) { const b = 2 ** e, x = X(b); s += `<line x1="${x}" x2="${x}" y1="${mt}" y2="${H - mb}" stroke="var(--grid)"/><text class="svg-text" x="${x}" y="${H - mb + 18}" text-anchor="middle">${b >= 1024 ? b / 1024 + " KB" : b + " B"}</text>`; }
-    for (let y = ylo; y <= yhi + 1e-9; y += 0.02) { const yy = Y(y); s += `<line x1="${ml}" x2="${W - mr}" y1="${yy}" y2="${yy}" stroke="var(--grid)"/><text class="svg-text" x="${ml - 8}" y="${yy + 4}" text-anchor="end">${it(y, 2)}</text>`; }
+    const ystep = yhi - ylo > 0.3 ? 0.04 : 0.02;
+    for (let y = ylo; y <= yhi + 1e-9; y += ystep) { const yy = Y(y); s += `<line x1="${ml}" x2="${W - mr}" y1="${yy}" y2="${yy}" stroke="var(--grid)"/><text class="svg-text" x="${ml - 8}" y="${yy + 4}" text-anchor="end">${it(y, 2)}</text>`; }
     s += `<text class="svg-text" x="${(ml + W - mr) / 2}" y="${H - 8}" text-anchor="middle">memoria per documento (scala logaritmica)</text>`;
     s += `<text class="svg-text" transform="translate(14 ${(mt + H - mb) / 2}) rotate(-90)" text-anchor="middle">qualità della ricerca (nDCG@10)</text>`;
     const order = [...F].sort((a, b) => named.includes(a.model) - named.includes(b.model));
@@ -819,7 +838,12 @@ footer { border-top: 1px solid var(--rule); padding-block: 26px 48px; margin-top
     const P = D.predictor, tip = $("#pred-tip");
     const groups = [{ k: "rotazione", name: "TurboQuant, RaBitQ, PQ, SQ", c: "--c1" }, { k: "KLT", name: "KLT", c: "--c2" }, { k: "altri", name: "binario (lo sottostima)", c: "--c3" }];
     $("#pred-legend").innerHTML = groups.map((g) => `<span><i style="background:var(${g.c}); height:10px; width:10px; border-radius:50%; vertical-align:-1px"></i>${g.name}</span>`).join("");
-    $("#pred-claim").textContent = `Errore medio della previsione: ${it(D.pred_mae, 3)} di recall, meno di un risultato su cento. Fa eccezione il binario, che il predittore sottostima di ${it(D.pred_mae_bin, 2)}.`;
+    if (D.final) {
+      const P = D.paper;
+      $("#pred-claim").textContent = `Nel test finale la previsione è stata entro 2 punti su 100 in ${Math.round(P.pred_within2 * 100)} casi su 100. Ma con 1 bit per numero o meno a volte sbaglia di più: ${P.pred_over} previsioni su ${thou(P.pred_rows)} oltre gli 8 punti, ${P.pred_over_low} delle quali a 1 bit o meno. Per questo l'ipotesi non è stata confermata. Guardando i dati a posteriori, da 2 bit in su la previsione è rimasta nei limiti per ${P.pred_fam_high_pass} famiglie di metodi su ${P.pred_fam_high}.`;
+    } else {
+      $("#pred-claim").textContent = `Errore medio della previsione: ${it(D.pred_mae, 3)} di recall, meno di un risultato su cento. Fa eccezione il binario, che il predittore sottostima di ${it(D.pred_mae_bin, 2)}.`;
+    }
     let scr = [];
     function draw() {
       const cv = $("#pred"); const W = cv.parentElement.clientWidth; const S = Math.max(300, Math.min(470, W));

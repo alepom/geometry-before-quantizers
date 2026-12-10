@@ -3,8 +3,12 @@
   .venv/bin/python -I scripts/explainer_data.py
 
 Usa: embedding OpenAI di ESCI (mappa, vettore, similarità), risultati della griglia (results/runs.parquet,
-results/analysis/*.csv: lancia prima `python -m geoq.analysis`) e gli embedding dei modelli open su SciFact
-(anisotropia). Rilanciabile quando arrivano nuovi risultati.
+results/analysis/*.csv: lancia prima `python -m geoq.analysis --all`) e gli embedding dei modelli open su SciFact
+(anisotropia). Dopo l'analisi confermativa i risultati vengono dalle 80 coppie confermative e i numeri chiave dalle
+macro del paper (paper/generated/*.tex), così pagina e paper dicono la stessa cosa.
+
+  .venv/bin/python -I scripts/explainer_data.py --reuse-maps   # senza il disco degli embedding: mappa, vettore,
+                                                               # similarità e anisotropia restano quelle già calcolate
 """
 from __future__ import annotations
 
@@ -17,7 +21,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from geoq import analysis, config, embed  # noqa: E402
+from geoq import analysis, config, confirm, embed  # noqa: E402
 from geoq import data as gdata  # noqa: E402
 
 OUT = ROOT / "explainer" / "data.json"
@@ -89,17 +93,73 @@ def anisotropy(rng):
     return sorted(out, key=lambda r: -r["mu"])
 
 
+def paper_macros() -> dict:
+    """Every \newcommand of paper/generated/*.tex, with balanced braces: the page quotes the paper's own numbers."""
+    out = {}
+    for f in sorted((ROOT / "paper" / "generated").glob("*.tex")):
+        t = f.read_text()
+        i = 0
+        while (i := t.find("\\newcommand{\\", i)) >= 0:
+            j = t.index("}", i)
+            name = t[i + len("\\newcommand{\\"):j]
+            k, depth = j + 2, 1
+            while depth:
+                depth += {"{": 1, "}": -1}.get(t[k], 0)
+                k += 1
+            out[name] = t[j + 2:k - 1]
+            i = k
+    return out
+
+
+def num(v: str) -> float:
+    return float(v.replace("{,}", "").replace("\\%", "").replace("$-$", "-").strip())
+
+
+def paper_numbers() -> dict:
+    m = paper_macros()
+    matched, of = m["ConfHOneMatched"].split(" of ")
+    return {
+        "doi": "10.5281/zenodo.25042239", "software_doi": "10.5281/zenodo.25042253",
+        "repository": "https://github.com/alepom/geometry-before-quantizers",
+        "pairs": int(num(m["NConfPairs"])), "models": int(num(m["NModels"])), "configs": int(num(m["NGridConfigs"])),
+        "share_model": num(m["ConfHOneMedianModel"]), "share_method": num(m["ConfHOneMedianMethod"]),
+        "loss_mean": num(m["ConfPHLossMean"]), "loss_mean_1bit": num(m["ConfPHLossMeanOne"]),
+        "loss_model": num(m["ConfPHLossModel"]), "loss_method": num(m["ConfPHLossMethod"]),
+        "loss_inter": num(m["ConfPHLossInter"]),
+        "matched": int(matched), "matched_of": int(of),
+        "teaser": {"win": m["TeaserMatchModel"], "win_bits": num(m["TeaserMatchBits"]),
+                   "win_bytes": num(m["TeaserMatchBytes"]), "win_ndcg": num(m["TeaserMatchNDCG"]),
+                   "lose": m["TeaserFloatModel"], "lose_bytes": num(m["TeaserFloatBytes"]),
+                   "lose_ndcg": num(m["TeaserFloatNDCG"]), "factor": num(m["TeaserFactor"])},
+        "center_gain_min": num(m["ConfDCenterGainMin"]), "center_gain_max": num(m["ConfDCenterGainMax"]),
+        "rho_center": num(m["ConfHTwoRho"]),
+        "tax_observed": num(m["ConfHThreeObs"]), "tax_predicted": num(m["ConfHThreePred"]),
+        "tax_over_share": num(m["ConfPHThreeOverShare"]) / 100,
+        "kstar_1bit": int(num(m["ConfDKstarOneBit"])), "kstar_2bit": int(num(m["ConfDKstarTwoBits"])),
+        "pred_within2": num(m["ConfPHWithinTwo"]) / 100, "pred_over": int(num(m["ConfPHOver"])),
+        "pred_rows": int(num(m["ConfPHRows"])), "pred_over_low": int(num(m["ConfPHOverLowBits"])),
+        "pred_fam_high": int(num(m["ConfPHFamHigh"])), "pred_fam_high_pass": int(num(m["ConfPHFamHighPass"])),
+    }
+
+
 def results_part():
-    # protocol v1: until the confirmatory run, only the collections already seen (plus the ESCI pilot pair)
-    df = analysis.load(datasets=analysis.EXPLORATORY_DATASETS, pairs=[("esci-us", "openai-3-large-1536")])
+    # after the confirmatory run: the 80 prespecified pairs (held-out collections); the ESCI pilot pair for the
+    # bits figure, whose map is the same as the page's first figure
+    ok, *_ = confirm.completeness(confirm.preregistered_pairs(), confirm.PASSES, "methods")
+    df = analysis.load(pairs=ok)
+    conf = set(confirm.CONFIRMATORY)
     A = config.RESULTS / "analysis"
     var = pd.read_csv(A / "t1_varianza.csv")
+    var = var[var.dataset.isin(conf)]
     dom = pd.read_csv(A / "t1_dominanza.csv")
+    dom = dom[dom.dataset.isin(conf)]
     tax = pd.read_csv(A / "t3_tassa.csv")
+    tax = tax[tax.dataset.isin(conf)]
     ks = pd.read_csv(A / "k_star.csv")
+    ks = ks[ks.dataset.isin(conf)]
 
-    # frontiera memoria/qualità su SciFact, un modello per linea
-    sf = df[df.dataset == "scifact"]
+    # frontiera memoria/qualità su FiQA (la figura 1 del paper), un modello per linea
+    sf = df[df.dataset == "fiqa"]
     frontier = []
     for m, g in sf.groupby("model"):
         fr = analysis.pareto(g)
@@ -107,8 +167,9 @@ def results_part():
         frontier.append({"model": analysis.short(m), "d": int(fl.d), "float": [r3(fl.bytes_per_vec), r3(fl["ndcg@10"])],
                          "pts": [[r3(r.bytes_per_vec), r3(r["ndcg@10"]), r.run_id] for _, r in fr.iterrows()]})
 
-    # bit per numero: OpenAI-3-large (1536) su ESCI
-    e = df[(df.dataset == "esci-us") & (df.model == "openai-3-large-1536")].set_index("run_id")
+    # bit per numero: OpenAI-3-large (1536) su ESCI, la coppia del pilota (stessa mappa della prima figura)
+    e = analysis.load(pairs=[("esci-us", "openai-3-large-1536")])
+    e = e[(e.dataset == "esci-us") & (e.model == "openai-3-large-1536")].set_index("run_id")
     bits = []
     for b in (1, 2, 4):
         row = {"b": b}
@@ -135,7 +196,9 @@ def results_part():
     k = ks[ks.bits.isin([1, 2, 4])].groupby(["family", "bits"]).k_star.median().reset_index()
     top_dom = dom.sort_values("memoria_in_meno", ascending=False).head(6)
     return {
-        "frontier": frontier, "bits": bits, "esci_float_ndcg": esci_float_ndcg, "predictor": pred,
+        "final": True, "paper": paper_numbers(),
+        "frontier": frontier, "frontier_dataset": "fiqa", "frontier_queries": int(sf.n_queries.iloc[0]),
+        "bits": bits, "esci_float_ndcg": esci_float_ndcg, "predictor": pred,
         "pred_mae": r3(perr[nb].mean()), "pred_mae_bin": r3(perr[~nb].mean()),
         "variance": {"model": r3(v.quota_modello.median()), "method": r3(v.quota_metodo.median()),
                      "inter": r3(v.quota_interazione.median()), "range_models": r3(v.escursione_tra_modelli.median()),
@@ -152,10 +215,22 @@ def results_part():
     }
 
 
+MAP_KEYS = ["map", "compass", "vector", "esci_random_cos", "esci_n", "anisotropy"]
+
+
 def main():
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--reuse-maps", action="store_true",
+                    help="keep map, vector, similarities and anisotropy of the current data.json (no embeddings read)")
+    a = ap.parse_args()
     rng = np.random.default_rng(0)
-    out = {"generated": pd.Timestamp.now().strftime("%Y-%m-%d %H:%M"), **esci_part(rng),
-           "anisotropy": anisotropy(rng), **results_part()}
+    if a.reuse_maps:
+        old = json.loads(OUT.read_text())
+        maps = {k: old[k] for k in MAP_KEYS}
+    else:
+        maps = {**esci_part(rng), "anisotropy": anisotropy(rng)}
+    out = {"generated": pd.Timestamp.now().strftime("%Y-%m-%d %H:%M"), **maps, **results_part()}
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
     print(f"{OUT}: {OUT.stat().st_size / 1024:.0f} KB")

@@ -107,8 +107,8 @@ def main() -> None:
 
     out = {
         "provisional": True,
-        "provisionalNote": "Numeri della pagina interattiva (collezioni esplorative). Da sostituire con i risultati "
-                           "dell'analisi confermativa prima di chiudere le scene 6-9.",
+        "provisionalNote": "Dati definitivi (analisi confermativa, numeri del paper in \"paper\"); restano da aggiornare "
+                           "le scene 6-9 e i loro testi, poi \"provisional\" diventa false.",
         "source": "explainer/data.json",
         "sourceGenerated": d["generated"],
         # Scena 1: la mappa (430 prodotti reali proiettati in 2D, 6 gruppi + punti presi a caso, c = -1).
@@ -122,11 +122,17 @@ def main() -> None:
         # Scena 4: similarità media tra due testi a caso, prima e dopo la centratura, per modello.
         "anisotropy": [{"model": a["model"], "mu": a["mu"], "cos": a["cos"], "cosCentered": a["cos_centered"]}
                        for a in sorted(d["anisotropy"], key=lambda a: -a["cos"])],
-        # Scene 6-8: ancora esplorativi. Il video non li mostra finché non arrivano i numeri confermativi.
-        "exploratory": {k: d[k] for k in ("frontier", "predictor", "pred_mae", "pred_mae_bin", "variance",
-                                          "dominance", "kstar", "tax", "bits", "esci_float_ndcg", "esci_random_cos",
-                                          "coverage") if k in d},
+        # Scene 6-8: dopo l'analisi confermativa sono i risultati definitivi delle 80 coppie confermative
+        # ("results"), con i numeri chiave del paper ("paper"). "exploratory" resta come alias finché le scene 6-9
+        # non leggono "results" (passo B2 del piano); fino ad allora "provisional" resta true e il video mostra
+        # l'etichetta di bozza.
+        "final": bool(d.get("final")),
+        "results": {k: d[k] for k in ("frontier", "frontier_dataset", "frontier_queries", "predictor", "pred_mae",
+                                      "pred_mae_bin", "variance", "dominance", "kstar", "tax", "bits",
+                                      "esci_float_ndcg", "esci_random_cos", "coverage") if k in d},
+        "paper": d.get("paper"),
     }
+    out["exploratory"] = out["results"]
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
