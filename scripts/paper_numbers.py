@@ -41,8 +41,8 @@ PENDING = r"\pending{}"
 PAPER_VERSION = 2        # 1: internal draft of 9 December 2026, never deposited; 2: revised
 VERSION_DATE = "December 2026"   # date of this version, in the version history: set to the deposit date
 AUTHORS = r"Alessio Pomaro\\\small Independent Researcher, ORCID 0009-0008-6975-996X"
-REPORT_DOI = None        # Zenodo DOI of the paper, once reserved
-SOFTWARE_DOI = None      # Zenodo DOI of software and data, once reserved
+REPORT_DOI = "10.5281/zenodo.25042239"     # Zenodo DOI of the paper (reserved 10 December 2026)
+SOFTWARE_DOI = "10.5281/zenodo.25042253"   # Zenodo DOI of software and results (reserved 10 December 2026)
 # decided by the author on 9 December 2026, as for tracetrim
 REPOSITORY = "https://github.com/alepom/geometry-before-quantizers"
 CODE_LICENCE = r"the MIT license for the code and CC~BY~4.0 for the paper, the protocol, the documentation and the results"

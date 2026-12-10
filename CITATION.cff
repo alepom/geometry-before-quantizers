@@ -1,9 +1,8 @@
-# DOIs to be added on deposit.
 cff-version: 1.2.0
 message: "If you use this software or its results, please cite the paper (preferred citation)."
 title: "geoq: harness, frozen protocol and results of 'Geometry Before Quantizers'"
 type: software
-version: "0.1.0"
+version: "1.0.0"
 license: MIT
 authors:
   - family-names: "Pomaro"
@@ -12,7 +11,7 @@ authors:
     email: "info@alessiopomaro.it"
     orcid: "https://orcid.org/0009-0008-6975-996X"
 repository-code: "https://github.com/alepom/geometry-before-quantizers"
-# doi: da inserire (record Zenodo del software)
+doi: "10.5281/zenodo.25042253"
 keywords:
   - text embeddings
   - vector quantization
@@ -27,7 +26,7 @@ preferred-citation:
     - family-names: "Pomaro"
       given-names: "Alessio"
       orcid: "https://orcid.org/0009-0008-6975-996X"
-  # year: da inserire alla pubblicazione
+  year: 2026
   publisher:
     name: "Zenodo"
-  # doi: da inserire (record Zenodo del paper)
+  doi: "10.5281/zenodo.25042239"
